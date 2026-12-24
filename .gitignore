@@ -1,0 +1,10 @@
+# Resultados de compilación
+build/
+
+# Clave de firma: privada, no publicar
+keystore/
+*.keystore
+*.jks
+
+# Sistema
+.DS_Store
