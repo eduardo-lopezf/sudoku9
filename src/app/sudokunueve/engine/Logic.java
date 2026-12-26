@@ -2,6 +2,8 @@ package app.sudokunueve.engine;
 
 import static app.sudokunueve.engine.Grid.*;
 
+import static app.sudokunueve.engine.Tr.t;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +16,8 @@ public final class Logic {
     public static final int EXTREME = 5, SPARSE = 8;
 
     private final int[] val, cand;
+    /** Si no es -1, solo valen los pasos que resuelven este candidato. */
+    private int targetCell = -1, targetBit;
 
     private Logic(int[] val, int[] cand) {
         this.val = val;
@@ -46,6 +50,43 @@ public final class Logic {
         if ((s = l.xyChain()) != null) return s;
         return l.contradiction();
     }
+
+    /** Un paso de esa técnica que coloca o descarta justo ese candidato, o null si no lo hay. */
+    public static Step find(String name, int[] val, int[] cand, int cell, int d) {
+        if ((cand[cell] & bit(d)) == 0) return null;
+        Logic l = new Logic(val, cand);
+        l.targetCell = cell;
+        l.targetBit = bit(d);
+        switch (name) {
+            case "Última celda libre": return l.fullHouse();
+            case "Único oculto": return l.hiddenSingle(0, 27, 1);
+            case "Único candidato": return l.nakedSingle();
+            case "Candidatos alineados": return l.pointing();
+            case "Candidatos confinados": return l.claiming();
+            case "Pareja desnuda": return l.nakedSet(2, 2);
+            case "Pareja oculta": return l.hiddenSet(2, 2);
+            case "Trío desnudo": return l.nakedSet(3, 3);
+            case "Trío oculto": return l.hiddenSet(3, 3);
+            case "X-Wing": return l.fish(2, 3);
+            case "Cuarteto desnudo": return l.nakedSet(4, 3);
+            case "Rascacielos": return l.skyscraper();
+            case "XY-Wing": return l.xyWing();
+            case "XYZ-Wing": return l.xyzWing();
+            case "Pez espada": return l.fish(3, 4);
+            case "Rectángulo único": return l.uniqueRectangle();
+            case "W-Wing": return l.wWing();
+            case "Cadena de un número": return l.digitChain();
+            case "Cadena XY": return l.xyChain();
+            default: throw new IllegalArgumentException(name);
+        }
+    }
+
+    /** Si se busca un candidato concreto y este no lo es. */
+    private boolean skip(int cell, int mask) {
+        return targetCell >= 0 && (cell != targetCell || (mask & targetBit) == 0);
+    }
+
+    private boolean skip(int[] elim) { return targetCell >= 0 && (elim[targetCell] & targetBit) == 0; }
 
     /** Medidas de una resolución completa. */
     public static final class Profile {
@@ -101,6 +142,9 @@ public final class Logic {
         return r;
     }
 
+    /** Nombre del nivel en el idioma activo. */
+    public static String levelName(int l) { return t(LEVELS[l]); }
+
     /** Índice en LEVELS que corresponde al sudoku, o -1 si no da la talla para ninguno. */
     public static int grade(Profile p) {
         if (p.level < EXTREME) return p.level;
@@ -135,13 +179,13 @@ public final class Logic {
 
     // ---- Nombres legibles ----
 
-    public static String cellName(int c) { return "F" + (row(c) + 1) + "C" + (col(c) + 1); }
+    public static String cellName(int c) { return t("F{0}C{1}", row(c) + 1, col(c) + 1); }
 
-    private static String unitName(int u) {
-        return (u < 9 ? "la fila " : u < 18 ? "la columna " : "el bloque ") + (u % 9 + 1);
+    public static String unitName(int u) {
+        return t(u < 9 ? "la fila {0}" : u < 18 ? "la columna {0}" : "el bloque {0}", u % 9 + 1);
     }
 
-    private static String inUnit(int u) { return "en " + unitName(u); }
+    private static String inUnit(int u) { return t("en {0}", unitName(u)); }
 
     private static String digitList(int mask) {
         List<String> l = new ArrayList<>();
@@ -164,7 +208,7 @@ public final class Logic {
     private static String join(List<String> l) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < l.size(); i++) {
-            if (i > 0) sb.append(i == l.size() - 1 ? " y " : ", ");
+            if (i > 0) sb.append(i == l.size() - 1 ? " " + t("y") + " " : ", ");
             sb.append(l.get(i));
         }
         return sb.toString();
@@ -186,11 +230,11 @@ public final class Logic {
         for (int u = 26; u >= 0; u--) {
             int empty = -1, n = 0;
             for (int c : UNITS[u]) if (val[c] == 0) { empty = c; n++; }
-            if (n != 1 || Integer.bitCount(cand[empty]) != 1) continue;
+            if (n != 1 || Integer.bitCount(cand[empty]) != 1 || skip(empty, cand[empty])) continue;
             int d = digit(cand[empty]);
             Step s = place("Última celda libre", 0, empty, d, UNITS[u]);
-            s.where = "Solo queda una celda vacía " + inUnit(u) + ".";
-            s.why = "El único número que falta es el " + d + ", así que va en " + cellName(empty) + ".";
+            s.where = t("Solo queda una celda vacía {0}.", inUnit(u));
+            s.why = t("El único número que falta es el {0}, así que va en {1}.", d, cellName(empty));
             return s;
         }
         return null;
@@ -200,11 +244,11 @@ public final class Logic {
         for (int u = from; u < to; u++) {
             for (int d = 1; d <= 9; d++) {
                 int[] p = positions(u, d);
-                if (p.length != 1) continue;
+                if (p.length != 1 || skip(p[0], bit(d))) continue;
                 Step s = place("Único oculto", level, p[0], d, UNITS[u]);
                 s.revealing = true;
-                s.where = "Busca dónde puede ir el " + d + " " + inUnit(u) + ".";
-                s.why = "Las demás celdas vacías no admiten el " + d + ". Solo cabe en " + cellName(p[0]) + ".";
+                s.where = t("Busca dónde puede ir el {0} {1}.", d, inUnit(u));
+                s.why = t("Las demás celdas vacías no admiten el {0}. Solo cabe en {1}.", d, cellName(p[0]));
                 return s;
             }
         }
@@ -213,15 +257,15 @@ public final class Logic {
 
     private Step nakedSingle() {
         for (int c = 0; c < 81; c++) {
-            if (val[c] != 0 || Integer.bitCount(cand[c]) != 1) continue;
+            if (val[c] != 0 || Integer.bitCount(cand[c]) != 1 || skip(c, cand[c])) continue;
             int d = digit(cand[c]), seen = 0;
             List<Integer> ctx = new ArrayList<>();
             for (int p : PEERS[c]) {
                 if (val[p] != 0 && (seen & bit(val[p])) == 0) { seen |= bit(val[p]); ctx.add(p); }
             }
             Step s = place("Único candidato", 1, c, d, toArray(ctx));
-            s.where = "Fíjate en la celda " + cellName(c) + ": ¿qué números le quedan?";
-            s.why = "Todos los demás están descartados. Solo puede ser " + d + ".";
+            s.where = t("Fíjate en la celda {0}: ¿qué números le quedan?", cellName(c));
+            s.why = t("Todos los demás están descartados. Solo puede ser {0}.", d);
             return s;
         }
         return null;
@@ -256,7 +300,7 @@ public final class Logic {
             e[c] = cand[c] & mask;
             any |= e[c] != 0;
         }
-        if (!any) return null;
+        if (!any || skip(e)) return null;
         Step s = new Step(name, level);
         s.cells = pattern;
         s.elim = e;
@@ -265,7 +309,7 @@ public final class Logic {
     }
 
     private static String discard(int mask) {
-        return Integer.bitCount(mask) == 1 ? "el " + digitList(mask) : "los números " + digitList(mask);
+        return t(Integer.bitCount(mask) == 1 ? "el {0}" : "los números {0}", digitList(mask));
     }
 
     private Step pointing() {
@@ -279,9 +323,9 @@ public final class Logic {
             Step s = eliminate("Candidatos alineados", 2, p, UNITS[line], bit(d), bit(d));
             if (s == null) continue;
             s.context = UNITS[u];
-            s.where = "Mira dónde puede ir el " + d + " " + inUnit(u) + ".";
-            s.why = "Todas sus posiciones caen en " + unitName(line) + ". Por eso puedes descartar el " + d
-                    + " en el resto de " + unitName(line) + ".";
+            s.where = t("Mira dónde puede ir el {0} {1}.", d, inUnit(u));
+            s.why = t("Todas sus posiciones caen en {0}. Por eso puedes descartar el {1} en el resto de {0}.",
+                    unitName(line), d);
             return s;
         }
         return null;
@@ -298,9 +342,9 @@ public final class Logic {
             Step s = eliminate("Candidatos confinados", 2, p, UNITS[b], bit(d), bit(d));
             if (s == null) continue;
             s.context = UNITS[u];
-            s.where = "Mira dónde puede ir el " + d + " " + inUnit(u) + ".";
-            s.why = "Todas sus posiciones están en " + unitName(b) + ". Por eso puedes descartar el " + d
-                    + " en el resto de ese bloque.";
+            s.where = t("Mira dónde puede ir el {0} {1}.", d, inUnit(u));
+            s.why = t("Todas sus posiciones están en {0}. Por eso puedes descartar el {1} en el resto de ese bloque.",
+                    unitName(b), d);
             return s;
         }
         return null;
@@ -326,13 +370,33 @@ public final class Logic {
                 Step s = eliminate(SETS[n] + (n == 2 ? " desnuda" : " desnudo"), level, p, UNITS[u], mask, mask);
                 if (s == null) continue;
                 s.context = UNITS[u];
-                s.where = "Compara los candidatos de " + cellList(p) + ".";
-                s.why = "Esas " + n + " celdas se reparten " + discard(mask)
-                        + ", así que puedes descartarlos en el resto de " + unitName(u) + ".";
+                s.where = t("Compara los candidatos de {0}.", cellList(p));
+                s.why = t("Esas {0} celdas se reparten {1}, así que puedes descartarlos en el resto de {2}.",
+                        n, discard(mask), unitName(u));
                 return s;
             }
         }
         return null;
+    }
+
+    /** Grupo desnudo u oculto de cualquier tamaño formado justo por esas celdas, si permite descartar algo en la unidad. */
+    static Step group(int[] val, int[] cand, int u, int[] cells) {
+        int in = 0, out = 0, n = cells.length;
+        for (int c : UNITS[u]) if (val[c] == 0) { if (contains(cells, c)) in |= cand[c]; else out |= cand[c]; }
+        int both = in & out;
+        boolean naked = Integer.bitCount(in) == n;
+        // Si un grupo es desnudo y oculto a la vez, no queda nada que descartar.
+        if (both == 0 || !naked && Integer.bitCount(in & ~out) != n) return null;
+        Step s = new Step(naked ? "Grupo desnudo" : "Grupo oculto", 0);
+        s.cells = cells;
+        s.context = UNITS[u];
+        s.digits = in & ~(naked ? 0 : out);
+        s.elim = new int[81];
+        for (int c : UNITS[u]) if (val[c] == 0 && contains(cells, c) != naked) s.elim[c] = cand[c] & both;
+        s.where = naked ? t("Compara los candidatos de {0}.", cellList(cells)) : t("Busca {0} {1}.", discard(s.digits), inUnit(u));
+        s.why = naked ? t("Esas {0} celdas se reparten {1}, así que puedes descartarlos en el resto de {2}.", n, discard(in), unitName(u))
+                : t("Solo caben en {0}, así que esas celdas no pueden contener otra cosa.", cellList(cells));
+        return s;
     }
 
     private Step hiddenSet(int n, int level) {
@@ -352,14 +416,14 @@ public final class Logic {
                 int[] e = new int[81];
                 boolean any = false;
                 for (int c : p) { e[c] = cand[c] & ~digits; any |= e[c] != 0; }
-                if (!any) continue;
+                if (!any || skip(e)) continue;
                 Step s = new Step(SETS[n] + (n == 2 ? " oculta" : " oculto"), level);
                 s.cells = p;
                 s.context = UNITS[u];
                 s.elim = e;
                 s.digits = digits;
-                s.where = "Busca " + discard(digits) + " " + inUnit(u) + ".";
-                s.why = "Solo caben en " + cellList(p) + ", así que esas celdas no pueden contener otra cosa.";
+                s.where = t("Busca {0} {1}.", discard(digits), inUnit(u));
+                s.why = t("Solo caben en {0}, así que esas celdas no pueden contener otra cosa.", cellList(p));
                 return s;
             }
         }
@@ -392,10 +456,11 @@ public final class Logic {
                 }
                 Step s = eliminate(n == 2 ? "X-Wing" : "Pez espada", level, toArray(pat), toArray(from), bit(d), bit(d));
                 if (s == null) continue;
-                String b = base == 0 ? "filas " : "columnas ", o = base == 0 ? "columnas " : "filas ";
-                s.where = "Sigue el " + d + " en las " + b + join(baseN) + ".";
-                s.why = "En esas " + b + "el " + d + " solo cabe en las " + o + join(coverN)
-                        + ". Puedes descartarlo en el resto de esas " + o.trim() + ".";
+                s.where = t(base == 0 ? "Sigue el {0} en las filas {1}." : "Sigue el {0} en las columnas {1}.", d, join(baseN));
+                s.why = t(base == 0
+                        ? "En esas filas el {0} solo cabe en las columnas {1}. Puedes descartarlo en el resto de esas columnas."
+                        : "En esas columnas el {0} solo cabe en las filas {1}. Puedes descartarlo en el resto de esas filas.",
+                        d, join(coverN));
                 return s;
             }
         }
@@ -417,10 +482,9 @@ public final class Logic {
                         Step s = eliminate("Rascacielos", 4, new int[]{pa[0], pa[1], pb[0], pb[1]},
                                 common(e1, e2), bit(d), bit(d));
                         if (s == null) continue;
-                        s.where = "El " + d + " tiene solo dos sitios en " + unitName(base + a) + " y en "
-                                + unitName(base + b) + ".";
-                        s.why = "Al menos una de las puntas, " + cellName(e1) + " o " + cellName(e2)
-                                + ", será " + d + ". Descártalo en las celdas que ven a ambas.";
+                        s.where = t("El {0} tiene solo dos sitios en {1} y en {2}.", d, unitName(base + a), unitName(base + b));
+                        s.why = t("Al menos una de las puntas, {0} o {1}, será {2}. Descártalo en las celdas que ven a ambas.",
+                                cellName(e1), cellName(e2), d);
                         return s;
                     }
                 }
@@ -476,9 +540,11 @@ public final class Logic {
     }
 
     private void wingText(Step s, int p, int a, int b, int z) {
-        s.where = "Parte de " + cellName(p) + " y compárala con " + cellName(a) + " y " + cellName(b) + ".";
-        s.why = "Valga lo que valga " + cellName(p) + ", una de las tres celdas será " + digit(z)
-                + ". Descártalo en las celdas que las ven" + (s.name.equals("XY-Wing") ? " (" + cellName(a) + " y " + cellName(b) + ")" : "") + ".";
+        s.where = t("Parte de {0} y compárala con {1} y {2}.", cellName(p), cellName(a), cellName(b));
+        s.why = t(s.name.equals("XY-Wing")
+                ? "Valga lo que valga {0}, una de las tres celdas será {1}. Descártalo en las celdas que las ven ({2} y {3})."
+                : "Valga lo que valga {0}, una de las tres celdas será {1}. Descártalo en las celdas que las ven.",
+                cellName(p), digit(z), cellName(a), cellName(b));
     }
 
     // ---- Técnicas extremas ----
@@ -493,7 +559,8 @@ public final class Logic {
                 for (int c : UNITS[9 + col(a)]) {
                     if (c == a || cand[c] != pair) continue;
                     int d = row(c) * 9 + col(b);
-                    if ((box(a) == box(b)) == (box(a) == box(c)) || (cand[d] & pair) != pair || cand[d] == pair) continue;
+                    if ((box(a) == box(b)) == (box(a) == box(c)) || (cand[d] & pair) != pair || cand[d] == pair
+                            || skip(d, pair)) continue;
                     int[] e = new int[81];
                     e[d] = pair;
                     Step s = new Step("Rectángulo único", EXTREME);
@@ -501,10 +568,9 @@ public final class Logic {
                     s.elim = e;
                     s.digits = pair;
                     s.chain = new int[]{a, b, c, d};
-                    s.where = "Mira el rectángulo que forman " + cellList(s.cells) + ".";
-                    s.why = "Si las cuatro celdas quedaran solo con " + digitList(pair)
-                            + " se podrían intercambiar y habría dos soluciones. Por eso " + cellName(d)
-                            + " no puede ser ninguno de los dos.";
+                    s.where = t("Mira el rectángulo que forman {0}.", cellList(s.cells));
+                    s.why = t("Si las cuatro celdas quedaran solo con {0} se podrían intercambiar y habría dos soluciones. Por eso {1} no puede ser ninguno de los dos.",
+                            digitList(pair), cellName(d));
                     return s;
                 }
             }
@@ -528,11 +594,10 @@ public final class Logic {
                         Step s = eliminate("W-Wing", EXTREME, new int[]{a, b, p[0], p[1]}, common(a, b), z, cand[a]);
                         if (s == null) continue;
                         s.chain = s.cells;
-                        s.where = cellName(a) + " y " + cellName(b) + " tienen los mismos dos candidatos, "
-                                + digitList(cand[a]) + ". Mira dónde cabe el " + x + " " + inUnit(u) + ".";
-                        s.why = "El " + x + " irá en " + cellName(p[0]) + " o en " + cellName(p[1])
-                                + ", así que " + cellName(a) + " y " + cellName(b) + " no pueden ser " + x
-                                + " a la vez. Una de las dos será " + digit(z) + ": descártalo donde ven ambas.";
+                        s.where = t("{0} y {1} tienen los mismos dos candidatos, {2}. Mira dónde cabe el {3} {4}.",
+                                cellName(a), cellName(b), digitList(cand[a]), x, inUnit(u));
+                        s.why = t("El {0} irá en {1} o en {2}, así que {3} y {4} no pueden ser {0} a la vez. Una de las dos será {5}: descártalo donde ven ambas.",
+                                x, cellName(p[0]), cellName(p[1]), cellName(a), cellName(b), digit(z));
                         return s;
                     }
                 }
@@ -572,9 +637,9 @@ public final class Logic {
                         Step s = eliminate("Cadena de un número", EXTREME, cells, common(start, on), bit(d), bit(d));
                         if (s != null) {
                             s.chain = cells;
-                            s.where = "Sigue el " + d + " por este camino: " + route(cells) + ".";
-                            s.why = "Si " + cellName(start) + " no es " + d + ", la cadena obliga a que lo sea "
-                                    + cellName(on) + ". Una de las dos lo será: descarta el " + d + " donde ven ambas.";
+                            s.where = t("Sigue el {0} por este camino: {1}.", d, route(cells));
+                            s.why = t("Si {0} no es {1}, la cadena obliga a que lo sea {2}. Una de las dos lo será: descarta el {1} donde ven ambas.",
+                                    cellName(start), d, cellName(on));
                             best = s;
                             break;
                         }
@@ -627,10 +692,9 @@ public final class Logic {
                         Step s = eliminate("Cadena XY", EXTREME, cells, common(start, n), bit(z), bit(z));
                         if (s == null) continue;
                         s.chain = cells;
-                        s.where = "Recorre estas celdas de dos candidatos: " + route(cells) + ".";
-                        s.why = "Si " + cellName(start) + " no es " + z + ", cada celda fuerza la siguiente y "
-                                + cellName(n) + " acaba siendo " + z + ". Una de las dos lo será: descarta el " + z
-                                + " donde ven ambas.";
+                        s.where = t("Recorre estas celdas de dos candidatos: {0}.", route(cells));
+                        s.why = t("Si {0} no es {1}, cada celda fuerza la siguiente y {2} acaba siendo {1}. Una de las dos lo será: descarta el {1} donde ven ambas.",
+                                cellName(start), z, cellName(n));
                         best = s;
                         break search;
                     }
@@ -665,16 +729,15 @@ public final class Logic {
         s.digits = bit(d);
         s.chain = best;
         s.trial = true;
-        s.where = "Prueba qué pasaría si " + cellName(c) + " fuera " + d + ".";
-        StringBuilder sb = new StringBuilder("Entonces ");
+        s.where = t("Prueba qué pasaría si {0} fuera {1}.", cellName(c), d);
+        String so = t("Por tanto, {0} no puede ser {1}.", cellName(c), d);
         if (best.length > 1) {
-            sb.append(best.length == 2 ? "se obliga a " : "se obligan ");
+            StringBuilder sb = new StringBuilder();
             for (int i = 1; i < best.length && i <= 6; i++)
                 sb.append(i > 1 ? ", " : "").append(cellName(best[i] / 10)).append("=").append(best[i] % 10);
-            if (best.length > 7) sb.append("… (síguelo en el tablero)");
-            sb.append(" y ");
-        }
-        s.why = sb + broken + ". Por tanto, " + cellName(c) + " no puede ser " + d + ".";
+            if (best.length > 7) sb.append("… ").append(t("(síguelo en el tablero)"));
+            s.why = t(best.length == 2 ? "Entonces se obliga a {0} y {1}. {2}" : "Entonces se obligan {0} y {1}. {2}", sb, broken, so);
+        } else s.why = t("Entonces {0}. {1}", broken, so);
         return s;
     }
 
@@ -723,7 +786,7 @@ public final class Logic {
         /** Una oleada de únicos. Devuelve true al romperse algo. */
         private boolean scan() {
             for (int c = 0; c < 81; c++) {
-                if (v[c] == 0 && k[c] == 0) return fail(cellName(c) + " se queda sin números posibles", cellCauses(c, 0));
+                if (v[c] == 0 && k[c] == 0) return fail(t("{0} se queda sin números posibles", cellName(c)), cellCauses(c, 0));
             }
             List<int[]> next = new ArrayList<>(), why = new ArrayList<>();
             for (int u = 0; u < 27; u++) for (int d = 1; d <= 9; d++) {
@@ -734,7 +797,7 @@ public final class Logic {
                     if ((k[c] & bit(d)) != 0) { n++; last = c; }
                 }
                 if (has) continue;
-                if (n == 0) return fail("el " + d + " ya no cabe " + inUnit(u), unitCauses(u, d, -1));
+                if (n == 0) return fail(t("el {0} ya no cabe {1}", d, inUnit(u)), unitCauses(u, d, -1));
                 if (n == 1) { next.add(new int[]{last, d}); why.add(unitCauses(u, d, last)); }
             }
             for (int c = 0; c < 81; c++) if (Integer.bitCount(k[c]) == 1) {

@@ -103,14 +103,19 @@ public final class Grid {
     }
 
     /** Variante equivalente (misma dificultad): permuta dígitos, filas, columnas y transpone. */
-    public static int[] shuffle(int[] p, Random rnd) {
+    public static int[] shuffle(int[] p, Random rnd) { return shuffle(p, new int[81], rnd)[0]; }
+
+    /** Igual, transformando a la vez los candidatos: {tablero, candidatos}. */
+    public static int[][] shuffle(int[] p, int[] cand, Random rnd) {
         int[] digits = perm(9, rnd), rows = lines(rnd), cols = lines(rnd);
         boolean transpose = rnd.nextBoolean();
-        int[] out = new int[81];
+        int[][] out = new int[2][81];
         for (int i = 0; i < 81; i++) {
             int src = rows[row(i)] * 9 + cols[col(i)];
             int x = p[src] == 0 ? 0 : digits[p[src] - 1] + 1;
-            out[transpose ? col(i) * 9 + row(i) : i] = x;
+            int to = transpose ? col(i) * 9 + row(i) : i;
+            out[0][to] = x;
+            for (int d = 1; d <= 9; d++) if ((cand[src] & bit(d)) != 0) out[1][to] |= bit(digits[d - 1] + 1);
         }
         return out;
     }

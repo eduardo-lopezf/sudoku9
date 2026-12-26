@@ -1,4 +1,11 @@
 <resources>
   <string name="app_name">Sudoku Nueve</string>
+  <string name="widget_name">Today\'s challenge</string>
+  <string name="widget_description">Today\'s sudoku and your streak of days</string>
   <color name="launcher_bg">#0F6E6B</color>
+  <!-- Solo se ve un instante, mientras se abre la app. -->
+  <color name="window">#F3F1EC</color>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/window</item>
+  </style>
 </resources>

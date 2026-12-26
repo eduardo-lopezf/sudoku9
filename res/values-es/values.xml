@@ -1,0 +1,4 @@
+<resources>
+  <string name="widget_name">Reto de hoy</string>
+  <string name="widget_description">El sudoku de hoy y tu racha de días seguidos</string>
+</resources>

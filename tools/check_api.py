@@ -18,11 +18,14 @@ def since(cls, member):
     return min(found) if found else None
 dump = subprocess.run([SDK + "/build-tools/36.1.0/dexdump", "-d", "build/apk/classes.dex"], capture_output=True, text=True).stdout
 refs = set(re.findall(r"L((?:android|java|javax|dalvik)/[\w/$]+);\.([\w<>$]+):(\S+)", dump))
+# Llamadas que el código solo hace tras comprobar la versión de Android.
+GUARDED = {"android/widget/RemoteViews.setColorInt", "android/appwidget/AppWidgetManager.isRequestPinAppWidgetSupported",
+           "android/appwidget/AppWidgetManager.requestPinAppWidget"}
 bad, unknown = [], []
 for cls, name, sig in sorted(refs):
     s = since(cls, name + sig if sig[0] == "(" else name)
     if s is None: unknown.append(f"{cls}.{name}{sig}")
-    elif s > MIN: bad.append(f"{cls}.{name} (Android API {s})")
+    elif s > MIN and f"{cls}.{name}" not in GUARDED: bad.append(f"{cls}.{name} (Android API {s})")
 for c in sorted(set(re.findall(r"L((?:android|java|javax)/[\w/$]+);", dump))):
     if c in api and api[c][0] > MIN: bad.append(f"clase {c} (API {api[c][0]})")
 print(f"{len(refs)} funciones revisadas, mínimo API {MIN}; posteriores: {bad or 'ninguna'}; sin datos: {unknown or 'ninguna'}")

@@ -3,6 +3,10 @@ package app.sudokunueve;
 /** Colores de cada tema. */
 final class Palette {
     static final String[] NAMES = {"Papel", "Bosque", "Arena", "Ciruela", "Noche"};
+    /** Grado que desbloquea cada tema: kyū, nidan, yondan y godan. Papel está disponible desde el principio. */
+    static final int[] GRADE = {-1, 1, 3, 5, 6};
+    /** El primer tema oscuro que se desbloquea. */
+    static final int PLUM = 3;
 
     final int bg, surface, text, muted, accent, onAccent, peer, same, line, error, mark;
     final boolean dark;
@@ -35,6 +39,15 @@ final class Palette {
         new Palette(true, 0xFF101418, 0xFF1A2026, 0xFFE6EAEE, 0xFF98A3AD, 0xFF7CC4E8, 0xFF06283A,
                 0xFF252F38, 0xFF38617A, 0xFF3D4852, 0xFFFF8A80, 0xFF80610F),
     };
+
+    private static final int[] MARKS = {0xFFB5D0F7, 0xFFC6E8AE, 0xFFFBC9A8, 0xFFE4C4F2},
+            DARK_MARKS = {0xFF2C5088, 0xFF3B6430, 0xFF80491F, 0xFF6A3F86};
+    static final String[] MARK_NAMES = {"Azul", "Verde", "Naranja", "Violeta"};
+
+    /** Color de una marca, de 1 a 4. */
+    int marker(int k) { return (dark ? DARK_MARKS : MARKS)[k - 1]; }
+
+    static boolean dark(int i) { return get(i).dark; }
 
     static Palette get(int i) { return ALL[i >= 0 && i < ALL.length ? i : 0]; }
 }

@@ -1,0 +1,5 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="26dp" android:height="26dp" android:viewportWidth="24" android:viewportHeight="24">
+  <!-- Un torii, la puerta que marca el comienzo de un camino, con la senda que lo cruza. -->
+  <path android:pathData="M2.8,4.2C8,6 16,6 21.2,4.2M4.8,9.8L19.2,9.8M7.2,5.6L6.6,20.5M16.8,5.6L17.4,20.5M12,5.6L12,9.8M12,13.6L12,14.6M12,17.2L12,18.2M12,20.8L12,20.9"
+      android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

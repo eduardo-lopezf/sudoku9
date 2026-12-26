@@ -5,20 +5,14 @@ cd "$(dirname "$0")"
 SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 BT="$SDK/build-tools/36.1.0"
 JAR="$SDK/platforms/android-34/android.jar"
-# PRUEBA=1 genera una copia con otro identificador, para probar sin tocar los datos de la app real.
 OUT="build/SudokuNueve.apk"
-EXTRA=""
-if [ -n "${PRUEBA:-}" ]; then
-  OUT="build/SudokuNueve-prueba.apk"
-  EXTRA="--rename-manifest-package app.sudokunueve.prueba --debug-mode"
-fi
 # Conserva este archivo: sin la misma firma no se puede actualizar la app instalada.
 KEY="keystore/sudoku.keystore"
 
 rm -rf build/apk
 mkdir -p build/apk/gen build/apk/classes keystore
 "$BT/aapt2" compile --dir res -o build/apk/res.zip
-"$BT/aapt2" link -o build/apk/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets $EXTRA \
+"$BT/aapt2" link -o build/apk/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets \
   --java build/apk/gen build/apk/res.zip
 find src build/apk/gen -name '*.java' > build/apk/sources.txt
 javac --release 17 -nowarn -Xlint:-options -cp "$JAR" -d build/apk/classes @build/apk/sources.txt

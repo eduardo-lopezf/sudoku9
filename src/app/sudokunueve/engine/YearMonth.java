@@ -22,7 +22,7 @@ public final class YearMonth {
     public int lengthOfMonth() { return (int) (plusMonths(1).atDay(1).toEpochDay() - atDay(1).toEpochDay()); }
     public boolean isBefore(YearMonth o) { return n < o.n; }
     public boolean isAfter(YearMonth o) { return n > o.n; }
-    public String name() { return NAMES[getMonthValue() - 1]; }
+    public String name() { return Tr.t(NAMES[getMonthValue() - 1]); }
 
     @Override
     public boolean equals(Object o) { return o instanceof YearMonth && n == ((YearMonth) o).n; }

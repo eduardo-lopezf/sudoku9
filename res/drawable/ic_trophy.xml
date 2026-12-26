@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="24" android:viewportHeight="24">
+  <!-- Copa: el cuerpo y la base, rellenos; las asas y el pie, en línea. -->
+  <path android:pathData="M7,3.5L17,3.5L17,8.5C17,12 15,14.2 12,14.2C9,14.2 7,12 7,8.5ZM8,20.5L16,20.5L15,18L9,18Z"
+      android:strokeColor="#FF000000" android:strokeWidth="1.4" android:strokeLineJoin="round" android:fillColor="#FF000000"/>
+  <path android:pathData="M7,5.2L3.8,5.2C3.8,8.6 5,10.4 7.6,10.8M17,5.2L20.2,5.2C20.2,8.6 19,10.4 16.4,10.8M12,14.2L12,18"
+      android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>
