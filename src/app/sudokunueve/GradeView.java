@@ -15,10 +15,9 @@ import java.util.Locale;
 final class GradeView extends View {
     private static final int RED = 0xFFDB2F2F, BLACK = 0xFF111214, WHITE = 0xFFFFFFFF, ORANGE = 0xFFF5961E,
             GREEN = 0xFF07451F, BLUE = 0xFF2FA8DC;
-    /** Fondo, kanji y borde de cada grado. */
+    /** Fondo, kanji y borde de cada grado hasta Godan, cuyos colores siguen hasta Kudan, y los de Jūdan en adelante. */
     private static final int[][] COLORS = {{WHITE, RED, RED}, {RED, WHITE, WHITE}, {RED, BLACK, BLACK}, {RED, BLACK, BLACK},
-            {RED, BLACK, BLACK}, {RED, BLACK, BLACK}, {RED, BLACK, WHITE}, {ORANGE, GREEN, BLUE}, {ORANGE, GREEN, BLUE}};
-    private static final int GODAN = 6, JUGODAN = 8;
+            {RED, BLACK, BLACK}, {RED, BLACK, BLACK}, {RED, BLACK, WHITE}, {ORANGE, GREEN, BLUE}};
 
     private final int level;
     private final boolean big;
@@ -70,14 +69,14 @@ final class GradeView extends View {
         float h = big ? 144 : 120, k = Math.min(getWidth() / 120f, getHeight() / h), y = big ? 84 : 60;
         c.translate((getWidth() - 120 * k) / 2, (getHeight() - h * k) / 2);
         c.scale(k, k);
-        int[] col = COLORS[level];
+        int[] col = COLORS[level < Grade.JUDAN ? Math.min(level, Grade.GODAN) : Grade.GODAN + 1];
         // Un filo gris separa los bordes blancos y negros del fondo de cualquier tema.
         circle(c, y, 58.5f, pal.dark ? 0xFF98A3AD : 0xFF8A8F96);
         circle(c, y, 57, col[2]);
         circle(c, y, big ? 51 : 49, col[0]);
         String s = Grade.KANJI[level];
         float base = big ? 90 : 60 - (kanji.ascent() + kanji.descent()) / 2;
-        if (level == GODAN) {
+        if (level >= Grade.GODAN && level < Grade.JUDAN) {
             kanji.setStyle(Paint.Style.STROKE);
             kanji.setColor(WHITE);
             c.drawText(s, 60, base, kanji);
@@ -88,7 +87,7 @@ final class GradeView extends View {
         if (!big) return;
         name.setColor(col[1]);
         c.drawText(Grade.NAME[level], 60, 113, name);
-        boolean gold = level == JUGODAN;
+        boolean gold = level > Grade.GODAN;
         paint.setColor(gold ? 0xFFF0BE3A : 0xFFD5D9DF);
         c.drawPath(stars, paint);
         paint.setStyle(Paint.Style.STROKE);

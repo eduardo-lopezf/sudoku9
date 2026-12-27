@@ -31,7 +31,7 @@ final class Shuhari extends Exam {
     Shuhari(MainActivity a) {
         super(a);
         // Si ya está superado, se puede repetir desde el principio.
-        stage = real() ? a.store.num(KEY[level() - Grade.FIRST_EXAM]) % Stages.COUNT : 0;
+        stage = real() ? a.store.num(KEY[Grade.trial(level())]) % Stages.COUNT : 0;
     }
 
     @Override int level() { return Grade.SANDAN; }

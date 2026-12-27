@@ -31,7 +31,7 @@ final class Origins extends Exam {
     private boolean over() { return chosen >= 0 && at + 1 == Wisdom.QUESTIONS; }
 
     private void start() {
-        plan = Wisdom.exam(a.store.num(Store.WISDOM), random);
+        plan = Wisdom.exam(a.store.wisdom(0), random);
         at = right = 0;
         a.sounds.play(Sounds.NEW_GAME);
         deal();

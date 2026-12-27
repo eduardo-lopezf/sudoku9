@@ -39,7 +39,7 @@ final class Kamae extends Exam {
     private void deal() {
         int[] p;
         do {
-            p = a.store.newGame(Guard.LEVEL).puzzle;
+            p = a.store.sample(Guard.LEVEL).puzzle;
             unit = Guard.unit(p, Guard.EMPTY[hits], random);
         } while (unit < 0);
         game = new Game(p, Guard.LEVEL, "");

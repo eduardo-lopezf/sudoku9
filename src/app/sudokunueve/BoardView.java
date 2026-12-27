@@ -48,6 +48,8 @@ final class BoardView extends View {
     int[] multi;
     /** Fila, columna o bloque sombreado, o null. */
     int[] zone;
+    /** Muestra la celda elegida aunque se esté explicando un paso. */
+    boolean pointing;
     /** No pinta en rojo las notas que chocan con un número. */
     boolean plainNotes;
 
@@ -139,7 +141,7 @@ final class BoardView extends View {
             }
         }
         drawLines(cv, size, cell, dp);
-        if (!hidden && selected >= 0 && hint == null && multi == null && dragCount < 2) {
+        if (!hidden && selected >= 0 && (hint == null || pointing) && multi == null && dragCount < 2) {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(2.5f * dp);
             paint.setColor(pal.accent);

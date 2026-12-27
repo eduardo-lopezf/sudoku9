@@ -39,6 +39,7 @@ import static app.sudokunueve.engine.Tr.t;
 
 import app.sudokunueve.engine.Backup;
 import app.sudokunueve.engine.Code;
+import app.sudokunueve.engine.Daily;
 import app.sudokunueve.engine.Game;
 import app.sudokunueve.engine.Grade;
 import app.sudokunueve.engine.LocalDate;
@@ -489,10 +490,10 @@ public class MainActivity extends Activity {
         LinearLayout cards = box(false);
         LinearLayout.LayoutParams c1 = lp(0, MATCH, 1), c2 = lp(0, MATCH, 1);
         c1.rightMargin = c2.leftMargin = dp(5);
-        cards.addView(card(R.drawable.ic_torii, "Senda del Sudoku", rank + 1 == Logic.LEVELS.length ? t("Nueve grados conseguidos")
+        cards.addView(card(R.drawable.ic_torii, "Senda del Sudoku", rank + 1 == Grade.COUNT ? t("Todos los grados conseguidos")
                 : t("{0} de {1} para {2}", store.toward(rank + 1), Grade.need(rank + 1), Grade.NAME[rank + 1]), () -> show(SENDA)), c1);
         cards.addView(card(R.drawable.ic_star, "Reto de hoy",
-                (store.dayState(now) > 0 ? t("Completado") : Logic.levelName(Store.dailyLevel(now)))
+                (store.dayState(now) > 0 ? t("Completado") : Logic.levelName(Daily.level(now)))
                         + (streak > 1 ? " · " + t("{0} días", streak) : ""), this::today), c2);
         b.addView(cards, lpm(MATCH, WRAP, 0, 0, 0, 18));
         b.addView(text("Partida nueva", 15, pal.muted, true), lpm(MATCH, WRAP, 4, 0, 0, 8));
@@ -538,11 +539,11 @@ public class MainActivity extends Activity {
         l.setGravity(Gravity.CENTER);
         l.setPadding(dp(4), dp(10), dp(4), dp(8));
         background(l, pal.surface, 14);
-        l.addView(badge(level, false), lp(dp(40), dp(40), 0));
+        l.addView(badge(Grade.first(level), false), lp(dp(40), dp(40), 0));
         l.addView(centered(text(Logic.LEVELS[level], 14, pal.accent, true)), lpm(MATCH, WRAP, 0, 5, 0, 0));
         boolean pending = store.pending(level);
         if (pending) l.addView(centered(text("A medias", 12, pal.muted, false)), lp(MATCH, WRAP, 0));
-        l.setContentDescription(Logic.levelName(level) + (pending ? ", " + t("A medias") : "") + ", " + gradeState(level));
+        l.setContentDescription(Logic.levelName(level) + (pending ? ", " + t("A medias") : "") + ", " + gradeState(Grade.first(level)));
         l.setOnClickListener(v -> { sounds.play(Sounds.CLICK); choose(level); });
         return l;
     }
@@ -557,7 +558,7 @@ public class MainActivity extends Activity {
 
     /** El grado más alto conseguido, o -1 si aún no hay ninguno. */
     private int rank() {
-        int l = Logic.LEVELS.length - 1;
+        int l = Grade.COUNT - 1;
         while (l >= 0 && !store.earned(l)) l--;
         return l;
     }
@@ -571,41 +572,44 @@ public class MainActivity extends Activity {
     /** Felicita por un grado conseguido: qué significa, qué representa y cuál es el paso siguiente. */
     private void congratulate(int level) {
         int next = rank() + 1;
-        String msg = t(Grade.MEANING[level]) + "\n\n" + t("Qué suele representar") + ":\n" + t(Grade.STANDS[level]) + ".\n\n";
+        String msg = t(Grade.MEANING[level]) + "\n\n" + (level == 0 ? t("Para empezar el camino, te regalamos {0} trofeos de sabiduría. Te esperan en el Pergamino de Sabiduría de esta senda.", Integer.bitCount(Wisdom.GIFT)) + "\n\n"
+                : Wisdom.gift(level) ? t("Con este grado te regalamos {0} trofeos de sabiduría. Te esperan en el Pergamino de Sabiduría de esta senda.", Scroll.count(store, level)[1]) + "\n\n" : "") + t("Qué suele representar") + ":\n" + t(Grade.STANDS[level]) + ".\n\n";
         for (int i = 1; i < Palette.GRADE.length; i++) if (Palette.GRADE[i] == level)
             msg += t("Has desbloqueado el tema {0}. Elígelo en Ajustes.", t(Palette.NAMES[i])) + "\n\n";
-        if (next == Logic.LEVELS.length) msg += t("Has conseguido los nueve grados. ¡Enhorabuena!");
+        if (next == Grade.COUNT) msg += t("Has conseguido todos los grados. ¡Enhorabuena!");
         else if (Grade.exam(next))
             msg += t("Completa la senda de {2} ({0} de {1}) y ganarás el grado {2}.", store.toward(next), Grade.need(next), Grade.NAME[next]);
-        else {
-            int left = Grade.need(next) - store.toward(next);
-            msg += left > 1 ? t("Completa {0} niveles {1} sin errores ni ayudas y ganarás el grado {2}.", left, Logic.levelName(next), Grade.NAME[next])
-                    : t("Completa un nivel {0} sin errores ni ayudas y ganarás el grado {1}.", Logic.levelName(next), Grade.NAME[next]);
-        }
+        else msg += t("Completa un sudoku {0} sin errores ni ayudas y ganarás el grado {1}.", Logic.levelName(Grade.level(next)), Grade.NAME[next]);
         AlertDialog.Builder d = dialog(Grade.CHEER[level], msg);
         FrameLayout f = new FrameLayout(this);
         f.setPadding(0, dp(12), 0, 0);
         f.addView(new GradeView(this, pal, level, true), new FrameLayout.LayoutParams(MATCH, dp(120)));
         d.setView(f);
         if (Grade.exam(next)) d.setPositiveButton(t("Ver la senda"), (x, w) -> openTrail(next, SENDA));
-        else if (next < Logic.LEVELS.length) d.setPositiveButton(t("Jugar {0}", Logic.levelName(next)), (x, w) -> choose(next));
-        d.setNegativeButton(t(next == Logic.LEVELS.length ? "Cerrar" : "Ahora no"), null).show();
+        else if (next < Grade.COUNT) d.setPositiveButton(t("Jugar {0}", Logic.levelName(Grade.level(next))), (x, w) -> choose(Grade.level(next)));
+        if (Wisdom.gift(level)) d.setNeutralButton(t("Ver mi regalo"), (x, w) -> {
+            trail = level;
+            trailFrom = SENDA;
+            show(SCROLL);
+        });
+        d.setNegativeButton(t(next == Grade.COUNT ? "Cerrar" : "Ahora no"), null).show();
     }
 
-    /** Los nueve grados, qué significan y cómo se consiguen. */
+    /** Los grados, qué significan y cómo se consiguen. */
     private void grades(LinearLayout b) {
         LinearLayout card = section(b, "Grados");
-        for (int r = 0; r < 3; r++) {
+        for (int r = 0; r * 3 < Grade.COUNT; r++) {
             LinearLayout row = box(false);
             for (int k = 0; k < 3; k++) {
                 int l = r * 3 + k;
+                if (l >= Grade.COUNT) { row.addView(new View(this), lp(0, 0, 1)); continue; }
                 boolean ok = store.earned(l);
                 LinearLayout cell = box(true);
                 cell.addView(badge(l, true), lp(MATCH, dp(100), 0));
-                cell.addView(centered(text(l == 0 ? "Cualquier nivel" : l == Grade.KYU ? "Retos" : Logic.LEVELS[l], 13, pal.text, true)), lpm(MATCH, WRAP, 0, 4, 0, 0));
+                cell.addView(centered(text(l == 0 ? "Cualquier nivel" : l == Grade.KYU ? "Retos" : Logic.LEVELS[Grade.level(l)], 13, pal.text, true)), lpm(MATCH, WRAP, 0, 4, 0, 0));
                 cell.addView(centered(text(ok ? "Conseguido" : Math.min(store.toward(l), Grade.need(l)) + " / " + Grade.need(l), 12,
                         ok ? pal.accent : pal.muted, ok)), lp(MATCH, WRAP, 0));
-                cell.setContentDescription((l == 0 ? t("Cualquier nivel") : l == Grade.KYU ? t("Retos") : Logic.levelName(l)) + ", " + gradeState(l));
+                cell.setContentDescription((l == 0 ? t("Cualquier nivel") : l == Grade.KYU ? t("Retos") : Logic.levelName(Grade.level(l))) + ", " + gradeState(l));
                 cell.setFocusable(true);
                 if (ok) cell.setOnClickListener(v -> { sounds.play(Sounds.CLICK); congratulate(l); });
                 else cell.setOnClickListener(v -> { sounds.play(Sounds.CLICK); openTrail(l, STATS); });
@@ -614,7 +618,7 @@ public class MainActivity extends Activity {
             }
             card.addView(row, lpm(MATCH, WRAP, 0, 4, 0, 10));
         }
-        note(card, "Los grados se ganan en orden: Mukyū, con cualquier sudoku; Kyū, con lecciones y retos, y los demás, con varios sudokus de su nivel sin errores ni ayudas. Toca un grado para ver qué significa o cómo conseguirlo.");
+        note(card, "Los grados se ganan en orden: Mukyū, con cualquier sudoku; Kyū, con lecciones y retos, y los demás, con sudokus de su nivel sin errores ni ayudas. Toca un grado para ver qué significa o cómo conseguirlo.");
         note(card, "Mukyū significa «sin grado» y es el cinturón blanco, el de quien empieza. Kyū es el verde y, desde Shodan, el negro. Shodan significa «primer grado»: no es la meta, sino el comienzo.");
         card.addView(text("Grados simbólicos del juego; no equivalen a grados de ningún arte marcial.", 13, pal.muted, false),
                 lpm(MATCH, WRAP, 0, 2, 0, 0));
@@ -700,13 +704,13 @@ public class MainActivity extends Activity {
 
     // ---- Senda del Sudoku ----
 
-    /** Los nueve grados en orden, cada uno con su senda, y el acceso a todas las lecciones. */
+    /** Los grados en orden, cada uno con su senda, y el acceso a todas las lecciones. */
     private View senda() {
         LinearLayout b = box(true);
         int next = rank() + 1;
         if (Store.TESTING) b.addView(text("Modo de prueba: todo está desbloqueado y los exámenes no cuentan.", 15, pal.accent, true), lpm(MATCH, WRAP, 4, 0, 4, 10));
         b.addView(text("Cada grado tiene su senda. Recórrelas en orden, desde Mukyū hasta Jūgodan. A partir de Kyū, los sudokus solo cuentan sin errores ni ayudas.", 15, pal.muted, false), lpm(MATCH, WRAP, 4, 0, 4, 10));
-        for (int i = 0; i < Logic.LEVELS.length; i++) {
+        for (int i = 0; i < Grade.COUNT; i++) {
             int l = i;
             boolean ok = store.earned(l);
             LinearLayout r = box(false);
@@ -748,8 +752,10 @@ public class MainActivity extends Activity {
     /** Qué hay que hacer para ganar un grado. */
     private String goal(int l) {
         return l == 0 ? t("Completa un sudoku de cualquier nivel") : l == Grade.KYU ? t("Lecciones, retos y examen final")
-                : Grade.lessons(l) > 0 ? t("{0} lecciones, {1} sudokus {2} y {3}", Grade.lessons(l), Grade.puzzles(l), Logic.levelName(l), t(Exam.NOUN[l - Grade.FIRST_EXAM]))
-                : t("{0} sudokus {1} y {2}", Grade.puzzles(l), Logic.levelName(l), t(Exam.NOUN[l - Grade.FIRST_EXAM]));
+                : !Grade.exam(l) ? t("Un sudoku {0} sin errores ni ayudas", Logic.levelName(Grade.level(l)))
+                : Grade.lessons(l) > 0 ? t("{0} lecciones, {1} sudokus {2} y {3}", Grade.lessons(l), Grade.puzzles(l), Logic.levelName(Grade.level(l)), t(Exam.NOUN[Grade.trial(l)]))
+                : Grade.puzzles(l) == 1 ? t("Un sudoku {0} y {1}", Logic.levelName(Grade.level(l)), t(Exam.NOUN[Grade.trial(l)]))
+                : t("{0} sudokus {1} y {2}", Grade.puzzles(l), Logic.levelName(Grade.level(l)), t(Exam.NOUN[Grade.trial(l)]));
     }
 
     /** Vuelve a la última senda abierta. */
@@ -771,7 +777,7 @@ public class MainActivity extends Activity {
         int l = trail, need = Grade.need(l), done = Math.min(store.toward(l), need), next = rank() + 1;
         boolean ok = store.earned(l), kyu = l == Grade.KYU;
         // Sudokus de su nivel, sin contar el examen final.
-        int puzzles = Grade.puzzles(l), clean = Math.min(puzzles, l > Grade.KYU ? store.num(Store.key(l, "clean")) : done);
+        int puzzles = Grade.puzzles(l), clean = l > Grade.KYU ? store.puzzles(l) : Math.min(puzzles, done);
         b.addView(badge(l, true), lpm(MATCH, dp(110), 0, 4, 0, 10));
         b.addView(centered(text(ok ? t("Grado conseguido") : Grade.exam(l) ? t("{0} de {1} retos completados", done, need) : goal(l), 17, ok ? pal.accent : pal.text, true)),
                 lpm(MATCH, WRAP, 0, 0, 0, 8));
@@ -790,14 +796,18 @@ public class MainActivity extends Activity {
         heading(b, l == 0 ? "Da el primer paso" : "Demuestra lo aprendido");
         if (kyu) {
             b.addView(academy.row("Fáciles sin errores ni ayudas", store.num(Store.key(0, "clean")), Grade.CLEAN, l, () -> choose(0)), lpm(MATCH, WRAP, 0, 0, 0, 8));
-            b.addView(text("Vale cualquier sudoku Fácil que completes sin equivocarte y sin usar Pista ni Auto.", 14, pal.muted, false), lpm(MATCH, WRAP, 4, 0, 4, 0));
-        } else b.addView(academy.row(l == 0 ? "Fácil (recomendado)" : Logic.LEVELS[l], ok ? puzzles : clean, puzzles, l, () -> choose(l)), lpm(MATCH, WRAP, 0, 0, 0, 8));
-        if (l > Grade.KYU) b.addView(text("Solo cuentan los que completes sin equivocarte y sin usar Pista ni Auto.", 14, pal.muted, false), lpm(MATCH, WRAP, 4, 0, 4, 0));
+            b.addView(academy.row("Medio sin errores ni ayudas", store.num(Store.key(1, "clean")), Grade.MEDIUM, l, () -> choose(1)), lpm(MATCH, WRAP, 0, 0, 0, 8));
+            b.addView(text("Solo cuentan los que completes sin equivocarte y sin usar Pista ni Auto.", 14, pal.muted, false), lpm(MATCH, WRAP, 4, 0, 4, 0));
+        } else b.addView(academy.row(l == 0 ? "Fácil (recomendado)" : Logic.LEVELS[Grade.level(l)], ok ? puzzles : clean, puzzles, l, () -> choose(Grade.level(l))), lpm(MATCH, WRAP, 0, 0, 0, 8));
+        if (Grade.follows(l)) b.addView(text(t("Cuenta el primero que completes sin equivocarte y sin usar Pista ni Auto después de ganar el grado {0}.", Grade.NAME[l - 1]), 14, pal.muted, false), lpm(MATCH, WRAP, 4, 0, 4, 0));
+        else if (l > Grade.KYU) b.addView(text("Solo cuentan los que completes sin equivocarte y sin usar Pista ni Auto.", 14, pal.muted, false), lpm(MATCH, WRAP, 4, 0, 4, 0));
         if (Grade.exam(l)) {
-            int e = l - Grade.FIRST_EXAM;
+            int e = Grade.trial(l);
             boolean ready = Store.TESTING || ok || store.ready(l);
-            String when = Grade.lessons(l) > 0 ? t("Se abre al completar las {0} lecciones y los {1} sudokus {2}", Grade.lessons(l), puzzles, Logic.levelName(kyu ? 0 : l))
-                    : t("Se abre al completar los {0} sudokus {1}", puzzles, Logic.levelName(l));
+            String when = kyu ? t("Se abre al completar las {0} lecciones, los {1} sudokus Fáciles y el Medio", Grade.lessons(l), Grade.CLEAN)
+                    : Grade.lessons(l) > 0 ? t("Se abre al completar las {0} lecciones y los {1} sudokus {2}", Grade.lessons(l), puzzles, Logic.levelName(Grade.level(l)))
+                    : puzzles == 1 ? t("Se abre al completar el sudoku {0}", Logic.levelName(Grade.level(l)))
+                    : t("Se abre al completar los {0} sudokus {1}", puzzles, Logic.levelName(Grade.level(l)));
             heading(b, "Examen final");
             View r = academy.row(Exam.NAME[e], store.num(Exam.KEY[e]), Exam.GOAL[e], l, () -> {
                 if (!ready) { toast(when); return; }
@@ -816,7 +826,7 @@ public class MainActivity extends Activity {
         return page(t("Senda de {0}", Grade.NAME[l]), () -> show(trailFrom), b);
     }
 
-    /** Abre el rollo de una senda. Los niveles se juegan desde el principio, así que está abierto aunque la senda no lo esté. */
+    /** Abre el pergamino de una senda. Los niveles se juegan desde el principio, así que está abierto aunque la senda no lo esté. */
     private View scrollRow(int l) {
         int[] n = Scroll.count(store, l);
         LinearLayout r = box(false);
@@ -827,12 +837,12 @@ public class MainActivity extends Activity {
         p.rightMargin = dp(12);
         r.addView(icon(R.drawable.ic_scroll, null, pal.accent, null), p);
         LinearLayout w = box(true);
-        w.addView(text("Rollo de conocimientos", 16, pal.text, true), lp(MATCH, WRAP, 0));
-        w.addView(text("Lo que has ganado con partidas limpias", 13, pal.muted, false), lp(MATCH, WRAP, 0));
+        w.addView(text("Pergamino de Sabiduría", 16, pal.text, true), lp(MATCH, WRAP, 0));
+        w.addView(text(Wisdom.gift(l) ? "Un regalo al ganar este grado" : "Trofeos que ganas con partidas limpias", 13, pal.muted, false), lp(MATCH, WRAP, 0));
         w.setPadding(0, 0, dp(10), 0);
         r.addView(w, lp(0, WRAP, 1));
         r.addView(text(n[0] + " / " + n[1], 14, n[0] > 0 ? pal.accent : pal.muted, n[0] > 0));
-        r.setContentDescription(t("Rollo de conocimientos") + ", " + t("{0} de {1}", n[0], n[1]));
+        r.setContentDescription(t("Pergamino de Sabiduría") + ", " + t("{0} de {1}", n[0], n[1]));
         r.setOnClickListener(v -> { sounds.play(Sounds.CLICK); show(SCROLL); });
         return r;
     }
@@ -1391,7 +1401,7 @@ public class MainActivity extends Activity {
                 duel.sakki.miss();
                 if (!duel.running()) { sakkiOver(); return; }
                 sounds.play(Sounds.BLOCKED);
-                toast(t("Ahí no va el {0}. Busca otra celda.", d));
+                toast(t("Ahí no va el {0}. Busca otra celda.", d) + " " + t(duel.sakki.spare() > 0 ? "Puedes fallar una vez más." : "El próximo error acaba la prueba."));
                 return;
             }
         }
@@ -1626,14 +1636,14 @@ public class MainActivity extends Activity {
     /** Qué aporta esta victoria al siguiente grado, o null si nada. */
     private String toward() {
         int next = rank() + 1;
-        if (next == Logic.LEVELS.length) return null;
+        if (next == Grade.COUNT) return null;
         if (Grade.exam(next) && store.ready(next))
             return t("Solo te falta el examen final, en la senda de {0}", Grade.NAME[next]);
-        if (game.level == (next == Grade.KYU ? 0 : next))
+        if (game.level == Grade.level(next) || next == Grade.KYU && game.level == 0)
             return game.mistakes + game.hints == 0 && game.auto != Game.USED
                     ? t("{0} de {1} para el grado {2}", store.toward(next), Grade.need(next), Grade.NAME[next])
                     : t("Para el grado {0} solo cuentan las partidas sin errores ni ayudas", Grade.NAME[next]);
-        return game.level >= next ? t("Los grados se ganan en orden: ahora toca {0}", Grade.NAME[next]) : null;
+        return game.level > Grade.level(next) ? t("Los grados se ganan en orden: ahora toca {0}", Grade.NAME[next]) : null;
     }
 
     private View wonPanel() {
@@ -1672,7 +1682,7 @@ public class MainActivity extends Activity {
             LinearLayout k = box(true);
             k.setPadding(dp(16), dp(12), dp(16), dp(12));
             background(k, pal.surface, 14);
-            k.addView(text("Conocimiento", 14, pal.accent, true), lpm(MATCH, WRAP, 0, 0, 0, 4));
+            k.addView(text("Trofeo de sabiduría", 14, pal.accent, true), lpm(MATCH, WRAP, 0, 0, 0, 4));
             k.addView(text(Wisdom.of(game.level)[fact], 16, pal.text, false));
             l.addView(k, lpm(MATCH, WRAP, 0, 0, 0, 18));
         }
@@ -1819,7 +1829,7 @@ public class MainActivity extends Activity {
                 16, pal.accent, true)), lpm(MATCH, WRAP, 0, 0, 0, 14));
         int st = store.dayState(day);
         b.addView(button(t(st > 0 ? "Ver el {0}" : "Jugar el {0}", date(day)) + " · "
-                + Logic.levelName(Store.dailyLevel(day)),
+                + Logic.levelName(Daily.level(day)),
                 true, () -> open(store.daily(day))), lp(MATCH, WRAP, 0));
         b.addView(centered(text("Estrella: resuelto sin errores ni pistas", 13, pal.muted, false)),
                 lpm(MATCH, WRAP, 0, 14, 0, 14));

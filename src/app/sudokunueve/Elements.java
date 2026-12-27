@@ -39,10 +39,10 @@ final class Elements extends Exam {
 
     Elements(MainActivity a) { super(a); }
 
-    private int done() { return Math.min(Element.COUNT, a.store.num(KEY[level() - Grade.FIRST_EXAM])); }
+    private int done() { return Math.min(Element.COUNT, a.store.num(KEY[Grade.trial(level())])); }
 
-    @Override int level() { return Grade.GODAN + 2; }
-    @Override String title() { return kind < 0 ? NAME[level() - Grade.FIRST_EXAM] : NAMES[kind]; }
+    @Override int level() { return Grade.JUGODAN; }
+    @Override String title() { return kind < 0 ? NAME[Grade.trial(level())] : NAMES[kind]; }
     @Override Game game() { return element == null ? null : element.game; }
     @Override boolean running() { return element != null && element.state == Element.RUNNING; }
     /** El agua es larga y no tiene límite de tiempo: puede esperar a que el jugador vuelva. */
@@ -76,7 +76,7 @@ final class Elements extends Exam {
     private void start(boolean slow) {
         this.slow = slow;
         pencil = false;
-        element = new Element(kind, a.store.newGame(Element.level(kind)), slow, random);
+        element = new Element(kind, a.store.sample(Element.level(kind)), slow, random);
         message = t(kind == Element.EARTH ? "Coloca cada número solo cuando estés seguro."
                 : kind == Element.WATER ? "Resuelve el sudoku mientras cambia de forma."
                 : kind == Element.FIRE ? "Pon un número tras otro para que el fuego no se apague."

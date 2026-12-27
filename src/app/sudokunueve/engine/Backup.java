@@ -13,10 +13,10 @@ import java.util.zip.CRC32;
 public final class Backup {
     private static final String HEAD = "Sudoku Nueve\t1\t", END = "fin\t";
     private static final String DATE = "\\d{4}-\\d\\d-\\d\\d",
-            INTS = "st\\d_(played|won|time|perfect|streak|beststreak|best|base|clean)|day_" + DATE + "|drill_.+|howto_\\d|last|grades|rules|wisdom(_[1-8])?|origins|guard|faces|shuhari|wall|wallrun|sakki|teach|elements|theme(_day|_night)?",
+            INTS = "st\\d_(played|won|time|perfect|streak|beststreak|best|base|clean|after)|day_" + DATE + "|drill_.+|howto_\\d|last|grades|rules|wisdom(_[1-8])?|origins|guard|faces|shuhari|wall|wallrun|sakki|teach|elements|zanshin|theme(_day|_night)?",
             // «quick» ya no se usa, pero está en las copias de versiones anteriores.
             FLAGS = "timer|errors|peers|same|clean|haptic|lefty|quick|sound|anim|autotheme|helps",
-            GAMES = "game_(n\\d|" + DATE + ")", HISTORY = "st\\d_history", LANG = "lang";
+            GAMES = "game_(n\\d|" + DATE + ")", HISTORY = "st\\d_history", SEEN = "seen_\\d", LANG = "lang";
 
     public final LocalDate date;
     /** Integer, Boolean o String por cada clave. */
@@ -44,11 +44,12 @@ public final class Backup {
             return g != null && g.level >= 0 && g.level < Logic.LEVELS.length;
         }
         if (k.matches(HISTORY)) return s.matches("(" + DATE + "=\\d{1,7}(,|$))*");
+        if (k.matches(SEEN)) return s.matches("[0-9a-f]+");
         return s.matches("[a-z]{0,8}");
     }
 
     private static boolean known(String k) {
-        return k.matches(INTS) || k.matches(FLAGS) || k.matches(GAMES) || k.matches(HISTORY) || k.equals(LANG);
+        return k.matches(INTS) || k.matches(FLAGS) || k.matches(GAMES) || k.matches(HISTORY) || k.matches(SEEN) || k.equals(LANG);
     }
 
     private static String sum(String s) {

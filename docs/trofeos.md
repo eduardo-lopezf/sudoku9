@@ -6,10 +6,12 @@ El verdadero trofeo de una partida limpia es una idea breve que el jugador se ll
 
 ## Qué se gana
 
-Los nueve niveles entregan conocimiento desde la versión 2.33: una idea del nivel al terminar una partida limpia. La propuesta lo extiende a los grados y a los trofeos del mes. Una partida es limpia cuando se termina sin errores, sin Pista y sin Auto.
+Cada idea es un trofeo de sabiduría. El grado Mukyū regala los cinco más básicos y, desde entonces, cada partida limpia entrega uno de su nivel. La propuesta lo extiende a los demás grados y a los trofeos del mes. Una partida es limpia cuando se termina sin errores, sin Pista y sin Auto.
 
 | Logro | Imagen, ya existe | Conocimiento propuesto | Extensión |
 | --- | --- | --- | --- |
+| Grado Mukyū | Parche del grado | **Un regalo:** los cinco trofeos de sabiduría más básicos | 5 ideas |
+| Grados de Rokudan a Kudan y de Jūichidan a Jūyondan | Parche del grado | **Un regalo:** las tres enseñanzas del grado | 3 ideas |
 | Partida limpia | Estrella de «Perfecto» | **Una idea:** frase, reflexión o matemática de su nivel | 1 a 3 frases |
 | Grado nuevo | Parche del grado | **La enseñanza del grado:** su kanji aplicado a lo que el jugador acaba de hacer | 2 a 4 frases |
 | Mes completo | Copa del mes | **Una demostración:** un porqué matemático completo, sin fórmulas | 4 a 6 frases |
@@ -23,10 +25,10 @@ La idea aparece al terminar, cuando el tablero aún está fresco, y habla de lo 
 1. **Primero, lo vivido.** Si la partida exigió una técnica con idea propia, sale esa. Quien acaba de usar una pareja desnuda entiende el principio del palomar sin esfuerzo.
 2. **Después, lo nuevo.** Si no la hay, sale una idea del nivel que el jugador aún no tenga. Ninguna se repite hasta completar la colección.
 3. **Una sola por partida.** Dos ideas seguidas se leen peor que una.
-4. **Se guarda.** Desde la versión 2.34, queda en el rollo de su senda, dentro de «Senda del Sudoku», con un trofeo como viñeta. El de Mukyū guarda las ideas de Fácil; el de Kyū, las de Fácil y Medio; los demás, las de su nivel. El nombre recuerda a los *makimono* (巻物), los rollos horizontales japoneses de texto o pintura.
-5. **Vuelve.** Las ideas ya leídas pueden reaparecer como preguntas en los exámenes, como ya ocurre en el de kyū.
+4. **Se guarda.** Queda en el «Pergamino de Sabiduría» de su senda, dentro de «Senda del Sudoku», con un trofeo como viñeta. El de Mukyū guarda los cinco del regalo; el de Kyū, los otros 15 de Fácil y los de Medio; los demás, los de su nivel. Los ocho grados añadidos en la versión 2.37 guardan las tres enseñanzas que se regalan al ganarlos. Lleva escrito *makimono* (巻物), el nombre de los rollos horizontales japoneses de texto o pintura.
+5. **Vuelve.** Las ideas ya leídas pueden reaparecer como preguntas en los exámenes, como ya ocurre en el de Kyū.
 
-Si la partida no es limpia, la app no regaña ni enseña un hueco vacío: la idea sigue esperando. El rollo dice cuántas ideas se tienen y cuántas hay, sin mostrar el texto de las que faltan.
+Si la partida no es limpia, la app no regaña ni enseña un hueco vacío: la idea sigue esperando. El pergamino dice cuántos trofeos se tienen y cuántos hay, sin mostrar el texto de los que faltan. Solo en el modo de prueba se ven, en gris claro.
 
 ## Qué enseña cada nivel
 
@@ -48,13 +50,22 @@ Medio no tiene grado propio: es el sitio natural para el ritmo y la calma entre 
 
 ## Las ideas de cada nivel
 
-Son 92 ideas: las 20 de Fácil y nueve por cada uno de los demás niveles, repartidas en tres frases, tres reflexiones y tres de matemáticas. La app usa estos mismos textos, que están en `src/app/sudokunueve/engine/Wisdom.java`. Si cambias uno, cambia también el otro y su traducción en `assets/en.txt`: `TextTest` avisa si no coinciden.
+Son 116 ideas: cinco de regalo con Mukyū, 15 de Fácil, nueve por cada uno de los demás niveles, repartidas en tres frases, tres reflexiones y tres de matemáticas, y tres por cada uno de los ocho grados añadidos en la versión 2.37. La app usa estos mismos textos, que están en `src/app/sudokunueve/engine/Wisdom.java`. Si cambias uno, cambia también el otro y su traducción en `assets/en.txt`: `TextTest` avisa si no coinciden.
+
+### Regalo de Mukyū
+
+Son las cinco más básicas: el nombre, la lógica, la solución única, dónde mirar y con qué actitud. Se entregan todas juntas al ganar el grado.
+
+- «Sudoku» se escribe 数独: 数 (sū) es «número» y 独 (doku), «solo» o «único». Cada número es único en su fila, su columna y su bloque.
+- En el sudoku no se calcula nada: con nueve letras o nueve dibujos sería el mismo juego. Es lógica, no aritmética.
+- Un sudoku bien hecho tiene una sola solución. Por eso no hace falta adivinar: siempre hay un porqué.
+- Kihon (基本) son los fundamentos que se repiten hasta que salen solos. En el sudoku Fácil, tu Kihon es mirar fila, columna y bloque.
+- Shoshin (初心) es la mente de principiante: mirar sin dar nada por sabido. Hasta en un sudoku Fácil, el número que falta aparece cuando miras de nuevo.
 
 ### Fácil
 
-Sus frases cubren también Mukyū y Kyū, y de ellas salen las preguntas del examen final de Kyū.
+Son las otras 15, que se ganan de una en una y van en el pergamino de Kyū. Las preguntas del examen final de Kyū salen de estas y de las del regalo.
 
-- «Sudoku» se escribe 数独: 数 (sū) es «número» y 独 (doku), «solo» o «único». Cada número es único en su fila, su columna y su bloque.
 - «Sudoku» acorta una frase japonesa que viene a decir: «los números deben estar solteros». Ninguno admite pareja en su fila, su columna ni su bloque.
 - El sudoku moderno nació en Estados Unidos: se publicó en 1979 con el nombre de «Number Place» y se atribuye a Howard Garns, un arquitecto jubilado.
 - El nombre «sudoku» nació en Japón en los años ochenta. Se lo debemos a Maki Kaji, de la editorial Nikoli, a quien llaman el padre del sudoku.
@@ -62,15 +73,11 @@ Sus frases cubren también Mukyū y Kyū, y de ellas salen las preguntas del exa
 - Wayne Gould, un juez jubilado de Hong Kong, creó un programa que fabricaba sudokus. The Times empezó a publicarlos en 2004 y la afición dio la vuelta al mundo.
 - Con menos de 17 números iniciales, ningún sudoku tiene una sola solución. Lo demostró en 2012 un equipo de Dublín tras una enorme búsqueda por ordenador.
 - Hay más de 6.600 trillones de sudokus completos distintos. Es muy difícil que dos personas llenen por azar el mismo tablero.
-- En el sudoku no se calcula nada: con nueve letras o nueve dibujos sería el mismo juego. Es lógica, no aritmética.
 - En el siglo XVIII, el matemático Leonhard Euler estudió los cuadrados latinos, donde nada se repite en filas ni columnas. El sudoku les añade los bloques.
 - El Día Internacional del Sudoku es el 9 de septiembre: el día 9 del mes 9, como las nueve filas, columnas y bloques.
 - El primer Campeonato Mundial de Sudoku se celebró en 2006 en Lucca, Italia. Lo ganó la checa Jana Tylová.
-- Un sudoku bien hecho tiene una sola solución. Por eso no hace falta adivinar: siempre hay un porqué.
 - Kyū (級) significa «clase» y reúne los grados de quien aprende. Un sudoku Fácil es lo mismo: ahí se forma la mirada que usarás en los difíciles.
 - En muchas artes marciales, los grados Kyū se cuentan hacia atrás, hasta llegar al 1. En un sudoku Fácil también avanzas restando: cada celda que llenas es una menos.
-- Kihon (基本) son los fundamentos que se repiten hasta que salen solos. En el sudoku Fácil, tu Kihon es mirar fila, columna y bloque.
-- Shoshin (初心) es la mente de principiante: mirar sin dar nada por sabido. Hasta en un sudoku Fácil, el número que falta aparece cuando miras de nuevo.
 - Una kata (型) se practica despacio antes que deprisa. Con un sudoku Fácil pasa igual: primero limpio y después rápido.
 - Zanshin (残心) es la atención que sigue después del golpe. Tras escribir un número, mira qué ha cambiado a su alrededor: ahí suele estar el siguiente.
 - Un cinturón no se gana con un gran golpe, sino con muchos entrenamientos. Un sudoku Fácil tampoco: se resuelve con muchos pasos pequeños y seguros.
@@ -171,6 +178,74 @@ Sus frases cubren también Mukyū y Kyū, y de ellas salen las preguntas del exa
 - **Matemáticas:** Nadie encontrará un sudoku de 16 números con solución única. Se sabe porque un ordenador revisó todos los casos necesarios. Algunas verdades se alcanzan con una idea; otras, con paciencia.
 - **Matemáticas:** Quita números de un sudoku hasta que quitar cualquier otro permita una segunda solución. Has llegado a un sudoku minimal: no le sobra nada. Puede tener 17 números o bastantes más.
 
+### Enseñanzas de los ocho grados añadidos
+
+Se entregan las tres juntas al ganar el grado, porque su senda pide un solo sudoku: una frase, una reflexión y una idea matemática.
+
+### Rokudan
+
+Tema: *zanshin* (残心), la atención que permanece.
+
+- El último número merece la misma mirada que el primero.
+- Zanshin (残心) une «permanecer» y «corazón». El sudoku se acaba, pero la atención se queda un momento más.
+- Cada fila completa suma 45, pero sumar 45 no prueba que esté bien: nueve cincos también lo suman. Una comprobación puede avisar de un error sin garantizar un acierto.
+
+### Nanadan
+
+Tema: *maai* (間合い), la distancia justa.
+
+- Demasiado cerca ves una celda; demasiado lejos, solo un tablero.
+- Maai (間合い) es la distancia entre dos que se enfrentan. En el sudoku también se ajusta: acércate para comprobar y aléjate para descubrir.
+- Dos sudokus completos y distintos nunca se diferencian en una sola celda: como mínimo, en cuatro. Entre dos soluciones siempre hay una distancia.
+
+### Hachidan
+
+Tema: *henka* (変化), la variación.
+
+- Si un camino se cierra, el tablero no se ha cerrado.
+- Henka (変化) es «cambio». Una técnica aprendida es un punto de partida: cada tablero te pide su propia versión.
+- Gira, refleja, reordena y cambia los números: muchos sudokus completos son el mismo disfrazado. Sin contar disfraces, quedan 5.472.730.538.
+
+### Kudan
+
+Tema: *fudōshin* (不動心), el corazón que no se altera.
+
+- La dificultad está en el tablero. La calma la pones tú.
+- Fudōshin (不動心) es «corazón que no se mueve». No es no sentir la duda, sino no dejar que ella escriba el número.
+- Dos personas resuelven el mismo sudoku en distinto orden y llegan al mismo final. Cambia el camino, no la solución: en matemáticas, lo que no cambia se llama invariante.
+
+### Jūichidan
+
+Tema: tierra (地), la firmeza.
+
+- Un número seguro sostiene a todos los que vienen después.
+- La tierra (地) no tiene prisa ni se aparta. Apoya cada jugada en algo que ya sepas y podrás levantar encima todo lo demás.
+- Todo el sudoku descansa en tres reglas: no repetir en fila, columna ni bloque. En matemáticas, esas bases que se aceptan al empezar se llaman axiomas.
+
+### Jūnidan
+
+Tema: agua (水), la adaptación.
+
+- El agua no discute con la piedra: la rodea.
+- El agua (水) toma la forma del recipiente sin dejar de ser agua. Cambia de técnica cuando el tablero lo pida, pero no de cuidado.
+- Intercambia dos filas de la misma banda de tres bloques: el sudoku sigue siendo válido. Si son de bandas distintas, casi siempre se rompe. No todo cambio conserva la forma.
+
+### Jūsandan
+
+Tema: fuego (火), la decisión.
+
+- Cuando la razón está completa, esperar ya no añade nada.
+- El fuego (火) alumbra y también quema. Decide deprisa cuando veas el porqué, nunca para dejar de buscarlo.
+- Diez celdas con dos opciones dan 1.024 combinaciones. Decide una con certeza y quedan, como mucho, 512. Cada decisión segura reduce al menos a la mitad lo que falta por explorar.
+
+### Jūyondan
+
+Tema: viento (風), la ligereza.
+
+- Cuanto menos cargas, más lejos miras.
+- El viento (風) no se ve, pero mueve las hojas. Un número tampoco actúa solo en su celda: fíjate en lo que mueve a su alrededor.
+- Si en un sudoku faltan dos números entre los iniciales, puedes intercambiarlos en la solución y obtener otra. Por eso hacen falta al menos ocho números distintos.
+
 ### Demostraciones para los trofeos del mes
 
 - **¿Por qué nunca faltan dos números?** Imagina un sudoku que empieza sin ningún 4 ni ningún 9. Resuélvelo. Ahora cambia todos los 4 por 9 y todos los 9 por 4: respeta los números iniciales y sigue siendo válido. Ya tienes dos soluciones. Por eso un buen sudoku muestra al empezar, como mínimo, ocho números distintos.
@@ -193,7 +268,7 @@ Prueba final: ¿se la contaría el jugador a otra persona? Si no, se reescribe.
 
 - [ ] **Cuántas ideas por nivel.** De Medio a Pocos números hay 9 en cada uno, ya en la app. Sugerencia: crecer después hasta 20, como Fácil.
 - [ ] **Aplicar en la app que Auto no es limpio.** La regla está decidida, pero la pantalla aún dice «Perfecto» si se usa Auto. Falta corregirlo y decidir si afecta también a la estrella de la copa del mes y a las partidas ya guardadas.
-- [x] **El nombre de la colección.** «Rollo de conocimientos», uno en cada senda.
+- [x] **El nombre de la colección.** «Pergamino de Sabiduría», uno en cada senda.
 - [x] **El reto diario.** Entrega una idea del nivel de ese día.
 - [ ] **Lo secreto.** Sugerencia: reservar algunas ideas, como el anillo de Phistomefel, para los secretos de la app, sin mostrar que faltan.
 - [ ] **Compartir.** Sugerencia: poder enviar la idea como imagen, con el parche del grado. Enseña la app sin parecer publicidad.
@@ -212,6 +287,9 @@ Los datos matemáticos vienen del análisis previo del proyecto y de estas pági
 - *Ma* y *makimono*: Wikipedia, [Ma](https://en.wikipedia.org/wiki/Ma_%28negative_space%29) y [Makimono](https://en.wikipedia.org/wiki/Makimono).
 - Cuatro colores: [Wikipedia](https://en.wikipedia.org/wiki/Four_color_theorem).
 - Euclides y los números primos: [Wikipedia](https://en.wikipedia.org/wiki/Euclid%27s_theorem).
+- *Zanshin*, *maai* y *fudōshin*: Wikipedia, [Zanshin](https://en.wikipedia.org/wiki/Zanshin), [Maai](https://en.wikipedia.org/wiki/Maai) y [Fudōshin](https://en.wikipedia.org/wiki/Fud%C5%8Dshin).
+- *Henka*, cambio o variación de una técnica: [Aikido Techniques](https://stenudd.com/aikido/aikidobasics-henkawaza.htm).
+- Dos sudokus completos difieren al menos en cuatro celdas: es una deducción propia. Si cambia una celda, en su fila y en su columna tiene que cambiar otra, y lo mismo vale para esas. [McGuire, Tugemann y Civario](https://arxiv.org/abs/1201.0749) dan un ejemplo con cuatro.
 - *Heijōshin* (平常心) y 忍: Wiktionary, [平常心](https://en.wiktionary.org/wiki/%E5%B9%B3%E5%B8%B8%E5%BF%83) y [忍](https://en.wiktionary.org/wiki/%E5%BF%8D).
 
 Las frases y reflexiones son propuestas originales, no citas. La imagen del cuenco útil por su hueco recuerda al capítulo 11 del *Tao Te Ching*; falta contrastarlo con una edición.

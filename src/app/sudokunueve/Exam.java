@@ -19,11 +19,11 @@ import java.util.Random;
 
 /** Examen final de un grado: primero explica qué simboliza y después se juega. */
 abstract class Exam {
-    /** Progreso guardado, lo que hace falta y cómo se llama cada examen, desde kyū. */
-    static final String[] KEY = {"origins", "guard", "faces", "shuhari", "wall", "sakki", "teach", "elements"};
-    static final int[] GOAL = {1, 1, 1, Stages.COUNT, 1, 1, 1, Element.COUNT};
-    static final String[] NAME = {"Los fundamentos: conocer el sudoku", "La guardia: prepararse antes de actuar", "Las dos caras: desnudo y oculto", "Shuhari: las tres etapas", "El muro: la paciencia de esperar", "Reto sakki: el ataque silencioso", "Enseñar: el porqué de cada jugada", "Los cinco elementos"},
-            NOUN = {"los fundamentos", "la guardia", "las dos caras", "el shuhari", "el muro", "el reto sakki", "la prueba de enseñar", "los cinco elementos"};
+    /** Progreso guardado, lo que hace falta y cómo se llama cada examen, en el orden de {@link Grade#trial}. */
+    static final String[] KEY = {"origins", "guard", "faces", "shuhari", "wall", "sakki", "teach", "elements", "zanshin"};
+    static final int[] GOAL = {1, 1, 1, Stages.COUNT, 1, 1, 1, Element.COUNT, 1};
+    static final String[] NAME = {"Los fundamentos: conocer el sudoku", "La guardia: prepararse antes de actuar", "Las dos caras: desnudo y oculto", "Shuhari: las tres etapas", "El muro: la paciencia de esperar", "Reto sakki: el ataque silencioso", "El alumno: corregir también es enseñar", "Los cinco elementos", "Después del final: la atención que permanece"},
+            NOUN = {"los fundamentos", "la guardia", "las dos caras", "el shuhari", "el muro", "el reto sakki", "la prueba del alumno", "los cinco elementos", "la prueba de zanshin"};
     static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT, WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
 
     final MainActivity a;
@@ -38,11 +38,11 @@ abstract class Exam {
     Exam(MainActivity a) { this.a = a; }
 
     static Exam of(MainActivity a, int level) {
-        return level == Grade.KYU ? new Origins(a) : level == Grade.SHODAN ? new Kamae(a) : level == Grade.NIDAN ? new Omote(a) : level == Grade.SANDAN ? new Shuhari(a) : level == Grade.YONDAN ? new Nintai(a) : level == Grade.GODAN ? new Duel(a) : level == Grade.GODAN + 1 ? new Master(a) : new Elements(a);
+        return level == Grade.KYU ? new Origins(a) : level == Grade.SHODAN ? new Kamae(a) : level == Grade.NIDAN ? new Omote(a) : level == Grade.SANDAN ? new Shuhari(a) : level == Grade.YONDAN ? new Nintai(a) : level == Grade.GODAN ? new Duel(a) : level == Grade.GODAN + 1 ? new Zanshin(a) : level == Grade.JUDAN ? new Master(a) : new Elements(a);
     }
 
     static boolean passed(Store s, int level) {
-        int i = level - Grade.FIRST_EXAM;
+        int i = Grade.trial(level);
         return s.num(KEY[i]) >= GOAL[i];
     }
 
@@ -54,7 +54,7 @@ abstract class Exam {
 
     /** Guarda el avance y da el grado si toca. En el modo de prueba, un examen adelantado no cuenta. */
     void save(int value) {
-        String k = KEY[level() - Grade.FIRST_EXAM];
+        String k = KEY[Grade.trial(level())];
         if (!real() || a.store.num(k) >= value) return;
         a.store.num(k, value);
         a.award();

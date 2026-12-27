@@ -1,4 +1,4 @@
-"""Dibuja los parches de los ocho dan que la app no usa, con el estilo de GradeView.java. Requiere macOS y Pillow.
+"""Dibuja para los documentos los parches de los ocho dan añadidos en la 2.37 y los de shin gi tai y sōke, que no están en la app, con el estilo de GradeView.java. Requiere macOS y Pillow.
 
 Uso: python3 tools/make_patches.py [carpeta]   (por defecto, docs/grados)
 Con --all añade godan y jūgodan, para comparar con los que ya existían.
@@ -13,12 +13,15 @@ from PIL import Image, ImageDraw, ImageFont
 
 RED, BLACK, WHITE = "#DB2F2F", "#111214", "#FFFFFF"
 ORANGE, GREEN, BLUE = "#F5961E", "#07451F", "#2FA8DC"
+GOLD = "#F0BE3A"
 SHIDOSHI, SHIHAN = (RED, BLACK, WHITE), (ORANGE, GREEN, BLUE)
+HONOR, HEAD = (RED, GOLD, GOLD), (GOLD, "#A31919", "#A31919")
 # Archivo, kanji, nombre, colores (fondo, texto, borde) y estrellas doradas.
 NEW = [("rokudan", "六段", "rokudan", SHIDOSHI, 1), ("nanadan", "七段", "nanadan", SHIDOSHI, 2),
        ("hachidan", "八段", "hachidan", SHIDOSHI, 3), ("kudan", "九段", "kudan", SHIDOSHI, 4),
        ("juichidan", "十一段", "jūichidan", SHIHAN, 1), ("junidan", "十二段", "jūnidan", SHIHAN, 2),
-       ("jusandan", "十三段", "jūsandan", SHIHAN, 3), ("juyondan", "十四段", "jūyondan", SHIHAN, 4)]
+       ("jusandan", "十三段", "jūsandan", SHIHAN, 3), ("juyondan", "十四段", "jūyondan", SHIHAN, 4),
+       ("shingitai", "心技体", "shin gi tai", HONOR, 0), ("soke", "宗家", "sōke", HEAD, 0)]
 OLD = [("godan", "五段", "godan", SHIDOSHI, 0), ("jugodan", "十五段", "jūgodan", SHIHAN, 5)]
 S = 12  # Se dibuja a 12 píxeles por unidad y se reduce a 3: 360 × 432.
 
@@ -56,7 +59,7 @@ def patch(kanji, name, colors, stars):
         for j in range(10):
             b, r = -math.pi / 2 + j * math.pi / 5, 3.2 if j % 2 else 7.5
             p.append(((x + r * math.cos(b)) * S, (y + r * math.sin(b)) * S))
-        d.polygon(p, fill="#F0BE3A")
+        d.polygon(p, fill=GOLD)
         d.line(p + p[:2], fill="#96700F", width=round(.8 * S), joint="curve")
     return im.resize((360, 432), Image.LANCZOS)
 

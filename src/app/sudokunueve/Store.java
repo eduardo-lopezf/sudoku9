@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 
 import app.sudokunueve.engine.Backup;
+import app.sudokunueve.engine.Daily;
 import app.sudokunueve.engine.Game;
 import app.sudokunueve.engine.Grade;
 import app.sudokunueve.engine.Grid;
@@ -12,6 +13,7 @@ import app.sudokunueve.engine.LocalDate;
 import app.sudokunueve.engine.Logic;
 import app.sudokunueve.engine.Skill;
 import app.sudokunueve.engine.Streak;
+import app.sudokunueve.engine.Tour;
 import app.sudokunueve.engine.Wisdom;
 import app.sudokunueve.engine.YearMonth;
 
@@ -33,12 +35,12 @@ final class Store {
             AUTOTHEME = "autotheme", HELPS = "helps";
     /** Un bit por cada frase de Fácil de {@link Wisdom} ya vista; los demás niveles añaden «_» y su número. */
     static final String WISDOM = "wisdom";
-    /** Lunes a domingo. */
-    private static final int[] DAILY_LEVEL = {0, 1, 1, 2, 2, 3, 4};
+    /** Sudokus ya jugados de cada nivel, que va detrás: {@link Tour#seen}. */
+    private static final String SEEN = "seen_";
 
     final SharedPreferences p;
     private final AssetManager assets;
-    private final List<List<String>> bank = new ArrayList<>();
+    private final List<List<String>> bank = new ArrayList<>(), dailyBank = new ArrayList<>();
 
     Store(Context c) {
         p = c.getSharedPreferences("sudoku", Context.MODE_PRIVATE);
@@ -86,30 +88,41 @@ final class Store {
 
     // ---- Partidas ----
 
-    /** El banco se lee la primera vez que hace falta: el widget y continuar una partida no lo necesitan. */
-    private void load() {
-        for (int i = 0; i < Logic.LEVELS.length; i++) bank.add(new ArrayList<>());
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(assets.open("puzzles.txt")))) {
-            for (String s; (s = r.readLine()) != null; ) bank.get(s.charAt(0) - '0').add(s.substring(1));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
+    /** Sudokus de un nivel. Cada banco se lee la primera vez que hace falta: el widget y continuar una partida no lo necesitan. */
+    private List<String> lines(List<List<String>> bank, String file, int level) {
+        if (bank.isEmpty()) {
+            for (int i = 0; i < Logic.LEVELS.length; i++) bank.add(new ArrayList<>());
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(assets.open(file)))) {
+                for (String s; (s = r.readLine()) != null; ) bank.get(s.charAt(0) - '0').add(s.substring(1));
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
         }
+        return bank.get(level);
     }
 
-    private Game pick(int level, Random r, String daily) {
-        if (bank.isEmpty()) load();
-        List<String> l = bank.get(level);
-        return new Game(Grid.shuffle(Grid.parse(l.get(r.nextInt(l.size()))), r), level, daily);
+    /** Una partida normal: no repite sudoku hasta haber sacado todos los de su nivel. */
+    Game newGame(int level) {
+        List<String> l = lines(bank, "puzzles.txt", level);
+        Random r = new Random();
+        Tour t = new Tour(p.getString(SEEN + level, ""), l.size(), r);
+        p.edit().putString(SEEN + level, t.seen).apply();
+        return new Game(Grid.shuffle(Grid.parse(l.get(t.index)), r), level, "");
     }
 
-    Game newGame(int level) { return pick(level, new Random(), ""); }
-
-    static int dailyLevel(LocalDate d) { return DAILY_LEVEL[d.getDayOfWeek() - 1]; }
+    /** Un sudoku cualquiera para lecciones y exámenes. Descartan muchos hasta dar con uno que sirva, así que no cuentan como vistos. */
+    Game sample(int level) {
+        List<String> l = lines(bank, "puzzles.txt", level);
+        Random r = new Random();
+        return new Game(Grid.shuffle(Grid.parse(l.get(r.nextInt(l.size()))), r), level, "");
+    }
 
     /** El mismo sudoku para la misma fecha; retoma lo guardado si existe. */
     Game daily(LocalDate d) {
         Game g = Game.load(p.getString("game_" + d, ""));
-        return g != null ? g : pick(dailyLevel(d), new Random(d.toEpochDay() * 7919), d.toString());
+        if (g != null) return g;
+        int level = Daily.level(d);
+        return new Game(Daily.board(lines(dailyBank, "daily.txt", level), d), level, d.toString());
     }
 
     /** Partida normal guardada de un nivel, o null. */
@@ -197,13 +210,17 @@ final class Store {
     /** La idea del nivel que se gana al completar una partida sin errores, Pista ni Auto, o -1 si no toca. */
     int wisdom(Game g) {
         if (g.practice || g.mistakes + g.hints > 0 || g.auto == Game.USED) return -1;
-        int seen = wisdom(g.level), i = Wisdom.pick(seen, Wisdom.of(g.level).length, new Random());
-        num(wisdomKey(g.level), seen | 1 << i);
+        // Las regaladas no salen al ganar, ni siquiera en la partida que da el grado.
+        int seen = wisdom(g.level) | (g.level == 0 ? Wisdom.GIFT : 0), i = Wisdom.pick(seen, Wisdom.of(g.level).length, new Random());
+        num(wisdomKey(g.level), num(wisdomKey(g.level)) | 1 << i);
         return i;
     }
 
-    /** Ideas ya ganadas en un nivel, un bit por cada una. */
-    int wisdom(int level) { return num(wisdomKey(level)); }
+    /** Ideas ya obtenidas de un grupo de {@link Wisdom}, un bit por cada una. Las regaladas llegan con su grado, también a quien ya lo tenía. */
+    int wisdom(int group) {
+        if (Wisdom.taught(group)) return earned(Wisdom.trail(group)) ? (1 << Wisdom.of(group).length) - 1 : 0;
+        return group > 0 ? num(wisdomKey(group)) : num(WISDOM) & ~Wisdom.GIFT | (earned(0) ? Wisdom.GIFT : 0);
+    }
 
     private static String wisdomKey(int level) { return level == 0 ? WISDOM : WISDOM + "_" + level; }
 
@@ -216,11 +233,21 @@ final class Store {
 
     // ---- Grados ----
 
-    /** Desde la 2.13 los grados se ganan en orden: quien ya jugaba vuelve a mukyū y lo ganado antes no cuenta para los demás. */
+    /**
+     * Desde la 2.13 los grados se ganan en orden: quien ya jugaba vuelve a Mukyū y lo ganado antes no cuenta para los demás.
+     * Desde la 2.37 son diecisiete.
+     */
     private void gradeRules() {
-        if (num("rules") >= 2) return;
-        SharedPreferences.Editor e = p.edit().putInt("rules", 2).putInt("grades", num("grades") != 0 || wins() > 0 ? 1 : 0);
-        for (int i = 0; i < Logic.LEVELS.length; i++) if (num(key(i, "won")) > 0) e.putInt(key(i, "base"), num(key(i, "won")));
+        int rules = num("rules"), had = num("grades");
+        if (rules >= 3) return;
+        SharedPreferences.Editor e = p.edit().putInt("rules", 3);
+        if (rules < 2) {
+            e.putInt("grades", had != 0 || wins() > 0 ? 1 : 0);
+            for (int i = 0; i < Logic.LEVELS.length; i++) if (num(key(i, "won")) > 0) e.putInt(key(i, "base"), num(key(i, "won")));
+        } else {
+            e.putInt("grades", Grade.widen(had));
+            for (int g = 1; g < Grade.COUNT; g++) if (Grade.follows(g)) e.putInt(key(Grade.level(g), "after"), num(key(Grade.level(g), "clean")));
+        }
         e.commit();
     }
 
@@ -237,9 +264,17 @@ final class Store {
         return before(level) + (Grade.exam(level) && Exam.passed(this, level) ? 1 : 0);
     }
 
+    /** Sudokus sin errores ni ayudas que cuentan para un grado, desde Kyū. */
+    int puzzles(int grade) {
+        if (grade == Grade.KYU) return Math.min(Grade.CLEAN, num(key(0, "clean"))) + Math.min(Grade.MEDIUM, num(key(1, "clean")));
+        int l = Grade.level(grade), n = num(key(l, "clean"));
+        if (Grade.follows(grade)) n = earned(grade - 1) ? n - num(key(l, "after")) : 0;
+        return Math.min(Grade.puzzles(grade), n);
+    }
+
     /** Lo mismo sin el examen final: lecciones obligatorias y sudokus sin errores ni ayudas. */
     int before(int level) {
-        int n = Math.min(Grade.puzzles(level), num(key(level == Grade.KYU ? 0 : level, "clean")));
+        int n = puzzles(level);
         if (Grade.required(level)) for (int i = Grade.TRAIL[level][0]; i < Grade.TRAIL[level][1]; i++) if (num(Academy.key(i)) >= Academy.GOAL) n++;
         for (int i = Grade.SKILLS[level][0]; i < Grade.SKILLS[level][1]; i++) if (num(HowTo.key(i)) >= Skill.STEPS) n++;
         return n;
@@ -250,12 +285,14 @@ final class Store {
 
     /** Apunta los grados que se acaban de conseguir y los devuelve, del menor al mayor. */
     List<Integer> award() {
-        int[] done = new int[Logic.LEVELS.length];
+        int[] done = new int[Grade.COUNT];
         for (int i = 0; i < done.length; i++) done[i] = toward(i);
         int had = num("grades"), now = Grade.award(had, done);
         List<Integer> l = new ArrayList<>();
         for (int i = 0; i < done.length; i++) if (((now ^ had) >> i & 1) == 1) l.add(i);
         if (now != had) num("grades", now);
+        // El grado siguiente, si es del mismo nivel, empieza a contar desde aquí.
+        for (int i : l) if (i + 1 < Grade.COUNT && Grade.follows(i + 1)) num(key(Grade.level(i), "after"), num(key(Grade.level(i), "clean")));
         return l;
     }
 

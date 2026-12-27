@@ -4,15 +4,17 @@ import app.sudokunueve.engine.Logic;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Completa el banco de sudokus: MakeBank archivo segundos porNivel [desdeNivel [hastaNivel]].
- * Una línea por sudoku: nivel + 81 dígitos. Conserva los niveles fuera de ese
- * intervalo; los retos diarios dependen de los niveles 0-4.
+ * Una línea por sudoku: nivel + 81 dígitos. En esos niveles sustituye, en su mismo sitio, los que no cumplen
+ * {@link Logic#fits} y añade por el final los que faltan; así vale lo que la app apuntó como ya jugado.
+ * No usar con daily.txt: los retos diarios salen de él y cambiarían.
  */
 public class MakeBank {
     static final int LEVELS = Logic.LEVELS.length;
@@ -23,21 +25,26 @@ public class MakeBank {
         long end = System.nanoTime() + Long.parseLong(a[1]) * 1_000_000_000L;
         int quota = Integer.parseInt(a[2]), from = a.length > 3 ? Integer.parseInt(a[3]) : 0;
         int to = a.length > 4 ? Integer.parseInt(a[4]) : LEVELS - 1;
-        List<Set<String>> bank = new ArrayList<>();
-        for (int i = 0; i < LEVELS; i++) bank.add(new LinkedHashSet<>());
-        if (a.length > 3) for (String s : Files.readAllLines(file)) {
+        List<List<String>> bank = new ArrayList<>();
+        for (int i = 0; i < LEVELS; i++) bank.add(new ArrayList<>());
+        List<String> old = Files.exists(file) ? Files.readAllLines(file) : new ArrayList<>();
+        // Null deja el hueco del que hay que sustituir.
+        List<String> kept = old.parallelStream().map(s -> {
             int l = s.charAt(0) - '0';
-            if (l < from || l > to || l == Logic.SPARSE) bank.get(l).add(s.substring(1));
-        }
+            return l < from || l > to || Logic.fits(Logic.profile(Grid.parse(s.substring(1))), l) ? s.substring(1) : null;
+        }).collect(Collectors.toList());
+        for (int i = 0; i < old.size(); i++) bank.get(old.get(i).charAt(0) - '0').add(kept.get(i));
+        for (int l = from; l <= to; l++) System.out.println(Logic.LEVELS[l] + ": sobran " + Collections.frequency(bank.get(l), null));
         int n = Math.max(1, Runtime.getRuntime().availableProcessors() / 2);
         List<Thread> ts = new ArrayList<>();
         for (int t = 0; t < n; t++) {
-            Random rnd = new Random(2026L * 1000 + from * 100 + t);
+            // Depende de lo que ya hay: con la misma semilla, ampliar volvería a encontrar los mismos.
+            Random rnd = new Random(2026L * 1000 + from * 100 + t + 1_000_000L * old.size());
             Thread th = new Thread(() -> {
                 while (System.nanoTime() < end) {
                     List<Integer> open = new ArrayList<>();
                     synchronized (bank) {
-                        for (int l = from; l <= to; l++) if (bank.get(l).size() < quota) open.add(l);
+                        for (int l = from; l <= to; l++) if (missing(bank.get(l), quota)) open.add(l);
                     }
                     if (open.isEmpty()) return;
                     int target = open.get(rnd.nextInt(open.size()));
@@ -45,18 +52,18 @@ public class MakeBank {
                             : dig(rnd, target < 2 ? MIN_CLUES[target] + rnd.nextInt(4) : 0);
                     if (p == null) continue;
                     Logic.Profile r = Logic.profile(p);
-                    int level = target == Logic.SPARSE ? (Logic.sparse(r) ? target : -1) : Logic.grade(r);
-                    if (level == Logic.SPARSE - 1 && !Logic.enduring(r)) continue;
-                    if (level > to && level != Logic.SPARSE) continue;
-                    if (level == Logic.MASTER && (!open.contains(level) || !Logic.demanding(r) || !steady(p, rnd))) continue;
-                    if (level == 0 && r.clues < Logic.EASY_CLUES) continue;
+                    int level = target == Logic.SPARSE ? target : Logic.grade(r);
                     // Un sudoku fácil con pocas pistas cansa: solo valen los densos.
-                    if (level < from || level < 2 && target > 1) continue;
-                    if (level >= Logic.EXTREME && level < Logic.SPARSE) {
-                        if (!open.contains(level) || !stable(p, level, rnd)) continue;
-                    }
+                    if (!open.contains(level) || level < 2 && target > 1) continue;
+                    if (level == Logic.SPARSE - 1) {
+                        if ((p = refine(p, r, rnd)) == null) continue;
+                    } else if (!Logic.fits(r, level) || !stable(p, level, rnd)) continue;
                     synchronized (bank) {
-                        if (bank.get(level).size() < quota) bank.get(level).add(Grid.format(p));
+                        List<String> l = bank.get(level);
+                        String s = Grid.format(p);
+                        if (!missing(l, quota) || l.contains(s)) continue;
+                        int gap = l.indexOf(null);
+                        if (gap < 0) l.add(s); else l.set(gap, s);
                     }
                 }
             });
@@ -68,34 +75,65 @@ public class MakeBank {
             write(file, bank);
         }
         write(file, bank);
-        for (int i = 0; i < LEVELS; i++) System.out.println(Logic.LEVELS[i] + ": " + bank.get(i).size());
+        for (int i = 0; i < LEVELS; i++) System.out.println(Logic.LEVELS[i] + ": " + (bank.get(i).size() - Collections.frequency(bank.get(i), null)));
     }
 
-    static void write(Path file, List<Set<String>> bank) throws Exception {
+    static boolean missing(List<String> l, int quota) { return l.size() < quota || l.contains(null); }
+
+    /** Los huecos sin llenar no se escriben: si se acaba el tiempo, el nivel queda más corto y otra pasada lo completa por el final. */
+    static void write(Path file, List<List<String>> bank) throws Exception {
         StringBuilder sb = new StringBuilder();
         synchronized (bank) {
-            for (int i = 0; i < LEVELS; i++) for (String s : bank.get(i)) sb.append(i).append(s).append('\n');
+            for (int i = 0; i < LEVELS; i++) for (String s : bank.get(i)) if (s != null) sb.append(i).append(s).append('\n');
         }
         Files.write(file, sb.toString().getBytes("US-ASCII"));
     }
 
-    /** El camino depende del orden de búsqueda: exige que las variantes sigan en su grado. */
+    /**
+     * Un sudoku se juega siempre transformado y el camino depende del orden de búsqueda: diez variantes suyas tienen que seguir
+     * en su nivel. En Maestro se perdona una.
+     */
     static boolean stable(int[] p, int level, Random rnd) {
-        int tail = 0, zones = 0;
+        int bad = 0, tail = 0, zones = 0;
         for (int i = 0; i < 10; i++) {
             Logic.Profile r = Logic.profile(Grid.shuffle(p, rnd));
-            if (Logic.grade(r) != level) return false;
+            // El reparto de un Extremo III se mira en el conjunto de las variantes.
+            boolean ok = level == Logic.SPARSE - 1 ? Logic.grade(r) == level : Logic.fits(r, level);
+            if (!ok && ++bad > (level == Logic.MASTER ? 1 : 0)) return false;
             tail += r.tail;
             zones += r.zones;
         }
         return level != Logic.SPARSE - 1 || tail <= 10 * (Logic.MAX_TAIL + 1) && zones >= 18;
     }
 
-    /** Las variantes de un Maestro también deben ser exigentes, salvo alguna suelta. */
-    static boolean steady(int[] p, Random rnd) {
-        int bad = 0;
-        for (int i = 0; i < 10; i++) if (!Logic.demanding(Logic.profile(Grid.shuffle(p, rnd))) && ++bad > 1) return false;
-        return true;
+    /**
+     * Casi ningún tablero con la carga de un Extremo III la reparte bien y aguanta las variantes. En vez de descartarlo, cambia de
+     * sitio alguna pareja de pistas: primero hasta acortar el final fácil y después hasta que sea estable. Devuelve null si no lo
+     * consigue. De cada tablero sale uno como mucho, para que no se parezcan.
+     */
+    static int[] refine(int[] p, Logic.Profile r, Random rnd) {
+        if (Logic.enduring(r) && stable(p, Logic.SPARSE - 1, rnd)) return p;
+        int[] full = new int[81];
+        Grid.solve(p, 1, full, null);
+        for (int tries = 0; tries < 250; tries++) {
+            int[] q = p.clone();
+            for (int k = 1 + rnd.nextInt(2); k > 0; ) {
+                int c = rnd.nextInt(81);
+                if (q[c] != 0) continue;
+                q[c] = full[c];
+                q[80 - c] = full[80 - c];
+                k--;
+            }
+            thin(q, 0, rnd);
+            if (Arrays.equals(p, q)) continue;
+            Logic.Profile s = Logic.profile(q);
+            boolean good = Logic.enduring(s);
+            if (Logic.grade(s) != Logic.SPARSE - 1 || !good && (Logic.enduring(r) || s.tail > r.tail)) continue;
+            if (good && stable(q, Logic.SPARSE - 1, rnd)) return q;
+            p = q;
+            r = s;
+        }
+        return null;
     }
 
     static int[] order(int n, Random rnd) {
@@ -117,15 +155,22 @@ public class MakeBank {
     /** Vacía celdas por pares simétricos. */
     static int[] dig(Random rnd, int minClues) {
         int[] p = full(rnd);
-        int clues = 81;
+        thin(p, minClues, rnd);
+        return p;
+    }
+
+    /** Quita parejas simétricas de pistas mientras la solución siga siendo única. */
+    static void thin(int[] p, int minClues, Random rnd) {
+        int clues = 0;
+        for (int x : p) if (x != 0) clues++;
         for (int c : order(41, rnd)) {
+            if (p[c] == 0) continue;
             int m = 80 - c, x = p[c], y = p[m];
             int rem = c == m ? 1 : 2;
             if (clues - rem < minClues) break;
             p[c] = p[m] = 0;
             if (Grid.solve(p, 2, null, null) != 1) { p[c] = x; p[m] = y; } else clues -= rem;
         }
-        return p;
     }
 
     /** Vacía celdas sueltas hasta que no sobra ninguna; null si quedan demasiadas. */

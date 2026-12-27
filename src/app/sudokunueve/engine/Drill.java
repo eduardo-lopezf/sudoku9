@@ -28,6 +28,9 @@ public final class Drill {
 
     public boolean candidate(int cell, int d) { return (cand[cell] & Grid.bit(d)) != 0; }
 
+    /** Una copia de los candidatos que quedan. */
+    int[] notes() { return cand.clone(); }
+
     /** El paso de esta técnica que justifica la respuesta, o null. Vale cualquier caso, no solo el del ejemplo. */
     public Step answer(int cell, int d) { return answer(lesson, cell, d); }
 

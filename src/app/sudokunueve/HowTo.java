@@ -60,7 +60,7 @@ final class HowTo {
 
     /** Reparte un tablero para el ejercicio actual. */
     void deal() {
-        do skill = Skill.make(a.store.newGame(Skill.LEVEL[kind]), kind, step, random); while (skill == null);
+        do skill = Skill.make(a.store.sample(Skill.LEVEL[kind]), kind, step, random); while (skill == null);
         skill.game.practice = true;
         finished = false;
         message = null;
@@ -167,7 +167,7 @@ final class HowTo {
 
     /** Tablero vacío para dibujar encima. */
     private Game blank() {
-        Game g = a.store.newGame(0);
+        Game g = a.store.sample(0);
         Arrays.fill(g.puzzle, 0);
         Arrays.fill(g.val, 0);
         return g;

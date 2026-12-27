@@ -93,7 +93,7 @@ final class Academy {
         LinearLayout b = a.box(true);
         b.addView(a.text(t("{0} de {1} técnicas aprendidas. Aprendes una al resolver {2} ejercicios sin pistas, del más sencillo al más difícil.",
                 learnedCount(), Lesson.ALL.length, GOAL), 15, a.pal.muted, false), a.lpm(MATCH, WRAP, 4, 0, 4, 4));
-        if (a.locked(Logic.LEVELS.length - 1)) b.addView(a.text("Las lecciones se desbloquean al avanzar por las sendas.", 15, a.pal.muted, false),
+        if (a.locked(Grade.COUNT - 1)) b.addView(a.text("Las lecciones se desbloquean al avanzar por las sendas.", 15, a.pal.muted, false),
                 a.lpm(MATCH, WRAP, 4, 4, 4, 4));
         ScrollView[] sv = new ScrollView[1];
         b.addView(a.text("Jugar más rápido", 15, a.pal.muted, true), a.lpm(MATCH, WRAP, 4, 14, 0, 8));

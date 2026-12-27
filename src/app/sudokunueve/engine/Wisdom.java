@@ -116,6 +116,41 @@ public final class Wisdom {
                     "Nadie encontrará un sudoku de 16 números con solución única. Se sabe porque un ordenador revisó todos los casos necesarios. Algunas verdades se alcanzan con una idea; otras, con paciencia.",
                     "Quita números de un sudoku hasta que quitar cualquier otro permita una segunda solución. Has llegado a un sudoku minimal: no le sobra nada. Puede tener 17 números o bastantes más."}};
 
+    /** Las enseñanzas de los grados que siguen en el nivel del anterior: se regalan juntas al ganar cada uno. */
+    public static final String[][] TAUGHT = {
+            // Rokudan
+            {"El último número merece la misma mirada que el primero.",
+                    "Zanshin (残心) une «permanecer» y «corazón». El sudoku se acaba, pero la atención se queda un momento más.",
+                    "Cada fila completa suma 45, pero sumar 45 no prueba que esté bien: nueve cincos también lo suman. Una comprobación puede avisar de un error sin garantizar un acierto."},
+            // Nanadan
+            {"Demasiado cerca ves una celda; demasiado lejos, solo un tablero.",
+                    "Maai (間合い) es la distancia entre dos que se enfrentan. En el sudoku también se ajusta: acércate para comprobar y aléjate para descubrir.",
+                    "Dos sudokus completos y distintos nunca se diferencian en una sola celda: como mínimo, en cuatro. Entre dos soluciones siempre hay una distancia."},
+            // Hachidan
+            {"Si un camino se cierra, el tablero no se ha cerrado.",
+                    "Henka (変化) es «cambio». Una técnica aprendida es un punto de partida: cada tablero te pide su propia versión.",
+                    "Gira, refleja, reordena y cambia los números: muchos sudokus completos son el mismo disfrazado. Sin contar disfraces, quedan 5.472.730.538."},
+            // Kudan
+            {"La dificultad está en el tablero. La calma la pones tú.",
+                    "Fudōshin (不動心) es «corazón que no se mueve». No es no sentir la duda, sino no dejar que ella escriba el número.",
+                    "Dos personas resuelven el mismo sudoku en distinto orden y llegan al mismo final. Cambia el camino, no la solución: en matemáticas, lo que no cambia se llama invariante."},
+            // Jūichidan
+            {"Un número seguro sostiene a todos los que vienen después.",
+                    "La tierra (地) no tiene prisa ni se aparta. Apoya cada jugada en algo que ya sepas y podrás levantar encima todo lo demás.",
+                    "Todo el sudoku descansa en tres reglas: no repetir en fila, columna ni bloque. En matemáticas, esas bases que se aceptan al empezar se llaman axiomas."},
+            // Jūnidan
+            {"El agua no discute con la piedra: la rodea.",
+                    "El agua (水) toma la forma del recipiente sin dejar de ser agua. Cambia de técnica cuando el tablero lo pida, pero no de cuidado.",
+                    "Intercambia dos filas de la misma banda de tres bloques: el sudoku sigue siendo válido. Si son de bandas distintas, casi siempre se rompe. No todo cambio conserva la forma."},
+            // Jūsandan
+            {"Cuando la razón está completa, esperar ya no añade nada.",
+                    "El fuego (火) alumbra y también quema. Decide deprisa cuando veas el porqué, nunca para dejar de buscarlo.",
+                    "Diez celdas con dos opciones dan 1.024 combinaciones. Decide una con certeza y quedan, como mucho, 512. Cada decisión segura reduce al menos a la mitad lo que falta por explorar."},
+            // Jūyondan
+            {"Cuanto menos cargas, más lejos miras.",
+                    "El viento (風) no se ve, pero mueve las hojas. Un número tampoco actúa solo en su celda: fíjate en lo que mueve a su alrededor.",
+                    "Si en un sudoku faltan dos números entre los iniciales, puedes intercambiarlos en la solución y obtener otra. Por eso hacen falta al menos ocho números distintos."}};
+
     /** Una pregunta: la primera respuesta es la buena y la frase la explica. */
     public static final class Question {
         public final int fact;
@@ -144,14 +179,35 @@ public final class Wisdom {
 
     private Wisdom() { }
 
-    /** Las ideas de un nivel de {@link Logic#LEVELS}. */
-    public static String[] of(int level) { return level == 0 ? FACTS : IDEAS[level - 1]; }
+    /** Grupos de ideas: uno por nivel de {@link Logic#LEVELS} y, detrás, uno por cada grado de {@link #TAUGHT}. */
+    public static final int GROUPS = 1 + IDEAS.length + TAUGHT.length;
 
-    /** Niveles cuyas ideas guarda el rollo de cada senda. Las de Fácil son de Mukyū y de Kyū; las de Medio, que no tiene grado propio, van en Kyū. */
-    public static final int[][] SCROLL = {{0}, {0, 1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}};
+    /** Las ideas de un grupo. */
+    public static String[] of(int group) { return group == 0 ? FACTS : group <= IDEAS.length ? IDEAS[group - 1] : TAUGHT[group - 1 - IDEAS.length]; }
 
-    /** Cuántas ideas de un nivel hay en esos bits. */
-    public static int seen(int level, int bits) { return Integer.bitCount(bits & (1 << of(level).length) - 1); }
+    /** Si las ideas de un grupo se regalan con un grado, en vez de ganarse con partidas. */
+    public static boolean taught(int group) { return group > IDEAS.length; }
+
+    /** Si todo el pergamino de una senda se regala al ganar su grado. */
+    public static boolean gift(int trail) { return trail == 0 || taught(SCROLL[trail][0]); }
+
+    /** Primera senda cuyo pergamino guarda un grupo. */
+    public static int trail(int group) {
+        for (int t = 0; t < SCROLL.length; t++) for (int g : SCROLL[t]) if (g == group) return t;
+        return -1;
+    }
+
+    /** Un bit por cada una de las cinco frases que se regalan con el grado Mukyū: el nombre, la lógica, la solución única, mirar fila, columna y bloque, y la mente de principiante. */
+    public static final int GIFT = 1 << 0 | 1 << 8 | 1 << 12 | 1 << 15 | 1 << 16;
+
+    /** Grupos cuyas ideas guarda el pergamino de cada senda. El de Mukyū solo tiene las regaladas; el de Kyū, las demás de Fácil y las de Medio, que no tiene grado propio. Los grados que siguen en el nivel del anterior guardan sus enseñanzas. */
+    public static final int[][] SCROLL = {{0}, {0, 1}, {2}, {3}, {4}, {5}, {6}, {9}, {10}, {11}, {12}, {7}, {13}, {14}, {15}, {16}, {8}};
+
+    /** Qué ideas de un grupo van en el pergamino de una senda, un bit por cada una. */
+    public static int mask(int trail, int level) {
+        int all = (1 << of(level).length) - 1;
+        return level > 0 ? all : trail == 0 ? GIFT : all & ~GIFT;
+    }
 
     /** Una de las n ideas de un nivel, al azar entre las que faltan por ver; cuando ya se han visto todas, cualquiera. */
     public static int pick(int seen, int n, Random r) {

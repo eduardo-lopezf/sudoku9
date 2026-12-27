@@ -8,6 +8,8 @@ public final class Step {
     public int[] cells = {};
     /** Celdas de contexto (la unidad o las que justifican). */
     public int[] context = {};
+    /** Celdas que tiene que ver a la vez cada descarte, si la técnica lo pide. */
+    public int[] ends = {};
     /** Dígitos protagonistas del patrón (máscara). */
     public int digits;
     public int placeCell = -1, placeDigit;

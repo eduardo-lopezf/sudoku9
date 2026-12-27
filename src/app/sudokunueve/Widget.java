@@ -13,6 +13,7 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.widget.RemoteViews;
 
+import app.sudokunueve.engine.Daily;
 import app.sudokunueve.engine.LocalDate;
 import app.sudokunueve.engine.Logic;
 import app.sudokunueve.engine.Streak;
@@ -66,7 +67,7 @@ public class Widget extends AppWidgetProvider {
         boolean done = store.dayState(now) > 0;
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         v.setTextViewText(R.id.title, t("Reto de hoy"));
-        v.setTextViewText(R.id.state, done ? t("Completado") : Logic.levelName(Store.dailyLevel(now)));
+        v.setTextViewText(R.id.state, done ? t("Completado") : Logic.levelName(Daily.level(now)));
         v.setTextViewText(R.id.streak, MainActivity.streakText(s.current));
         boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         Palette now_ = Palette.get(store.theme(night)), day = Palette.get(store.theme(false)), dark = Palette.get(store.theme(true));

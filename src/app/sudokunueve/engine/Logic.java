@@ -16,8 +16,8 @@ public final class Logic {
     public static final int EXTREME = 5, SPARSE = 8;
 
     private final int[] val, cand;
-    /** Si no es -1, solo valen los pasos que resuelven este candidato. */
-    private int targetCell = -1, targetBit;
+    /** Si no es null, solo valen los pasos que resuelven alguno de estos candidatos: máscara por celda. */
+    private int[] target;
 
     private Logic(int[] val, int[] cand) {
         this.val = val;
@@ -54,9 +54,15 @@ public final class Logic {
     /** Un paso de esa técnica que coloca o descarta justo ese candidato, o null si no lo hay. */
     public static Step find(String name, int[] val, int[] cand, int cell, int d) {
         if ((cand[cell] & bit(d)) == 0) return null;
+        int[] target = new int[81];
+        target[cell] = bit(d);
+        return find(name, val, cand, target);
+    }
+
+    /** Un paso de esa técnica que coloca o descarta alguno de esos candidatos, o null si no lo hay. */
+    static Step find(String name, int[] val, int[] cand, int[] target) {
         Logic l = new Logic(val, cand);
-        l.targetCell = cell;
-        l.targetBit = bit(d);
+        l.target = target;
         switch (name) {
             case "Última celda libre": return l.fullHouse();
             case "Único oculto": return l.hiddenSingle(0, 27, 1);
@@ -81,12 +87,14 @@ public final class Logic {
         }
     }
 
-    /** Si se busca un candidato concreto y este no lo es. */
-    private boolean skip(int cell, int mask) {
-        return targetCell >= 0 && (cell != targetCell || (mask & targetBit) == 0);
-    }
+    /** Si se buscan candidatos concretos y este no es uno de ellos. */
+    private boolean skip(int cell, int mask) { return target != null && (target[cell] & mask) == 0; }
 
-    private boolean skip(int[] elim) { return targetCell >= 0 && (elim[targetCell] & targetBit) == 0; }
+    private boolean skip(int[] elim) {
+        if (target == null) return false;
+        for (int c = 0; c < 81; c++) if ((elim[c] & target[c]) != 0) return false;
+        return true;
+    }
 
     /** Medidas de una resolución completa. */
     public static final class Profile {
@@ -152,6 +160,21 @@ public final class Logic {
         return p.load < LOAD_II ? 5 : p.load < LOAD_III ? 6 : 7;
     }
 
+    /** Si un sudoku merece estar en el banco de un nivel: no basta con la técnica más alta, cuenta también cuánto trabajo pide. */
+    public static boolean fits(Profile p, int level) {
+        if (level == SPARSE) return sparse(p);
+        if (grade(p) != level) return false;
+        switch (level) {
+            case 0: return p.clues >= EASY_CLUES;
+            case 1: return p.clues <= MEDIUM_CLUES;
+            case 2: return p.advanced <= HARD_STEPS;
+            case 3: return p.advanced >= EXPERT_STEPS;
+            case MASTER: return demanding(p);
+            case SPARSE - 1: return enduring(p);
+            default: return true;
+        }
+    }
+
     /** El Maestro queda a medio camino entre Experto y Extremo I: varios patrones y un atasco temprano. */
     public static boolean demanding(Profile p) {
         return p.level == MASTER && p.patterns >= 2 && p.wall <= 15 && p.advanced >= 6 && p.advanced <= 10;
@@ -160,6 +183,10 @@ public final class Logic {
     public static final int MASTER = 4;
     /** Un Fácil enseña al menos estos números; con menos cuesta tanto buscar como en un Medio. */
     public static final int EASY_CLUES = 36;
+    /** Con más, un Medio sale tan sencillo como un Fácil. */
+    public static final int MEDIUM_CLUES = 34;
+    /** Pasos que piden algo más que únicos: como mucho en un Difícil y como poco en un Experto, para que no se solapen. */
+    public static final int HARD_STEPS = 5, EXPERT_STEPS = 4;
 
     /** El Extremo III no solo pide un muro alto: la dificultad debe repartirse y durar. */
     public static boolean enduring(Profile p) {
@@ -168,9 +195,9 @@ public final class Logic {
 
     public static final int MAX_TAIL = 28;
 
-    /** Variante de pocos números: tablero casi vacío, pero que además exige técnica. */
+    /** Pocos números: tablero casi vacío y tan exigente como un Extremo III, porque es el nivel del grado más alto. */
     public static boolean sparse(Profile p) {
-        return p.clues <= SPARSE_CLUES && p.level >= 4 && p.wall <= 25 && p.load < LOAD_III;
+        return p.clues <= SPARSE_CLUES && grade(p) == SPARSE - 1;
     }
 
     public static final int SPARSE_CLUES = 22;
@@ -193,7 +220,7 @@ public final class Logic {
         return join(l);
     }
 
-    private static String cellList(int[] cells) {
+    static String cellList(int[] cells) {
         List<String> l = new ArrayList<>();
         for (int c : cells) l.add(cellName(c));
         return join(l);
@@ -371,8 +398,8 @@ public final class Logic {
                 if (s == null) continue;
                 s.context = UNITS[u];
                 s.where = t("Compara los candidatos de {0}.", cellList(p));
-                s.why = t("Esas {0} celdas se reparten {1}, así que puedes descartarlos en el resto de {2}.",
-                        n, discard(mask), unitName(u));
+                s.why = t("Esas {0} celdas se reparten {1}, así que {2} puedes descartarlos en las demás.",
+                        n, discard(mask), inUnit(u));
                 return s;
             }
         }
@@ -394,7 +421,7 @@ public final class Logic {
         s.elim = new int[81];
         for (int c : UNITS[u]) if (val[c] == 0 && contains(cells, c) != naked) s.elim[c] = cand[c] & both;
         s.where = naked ? t("Compara los candidatos de {0}.", cellList(cells)) : t("Busca {0} {1}.", discard(s.digits), inUnit(u));
-        s.why = naked ? t("Esas {0} celdas se reparten {1}, así que puedes descartarlos en el resto de {2}.", n, discard(in), unitName(u))
+        s.why = naked ? t("Esas {0} celdas se reparten {1}, así que {2} puedes descartarlos en las demás.", n, discard(in), inUnit(u))
                 : t("Solo caben en {0}, así que esas celdas no pueden contener otra cosa.", cellList(cells));
         return s;
     }
@@ -482,6 +509,7 @@ public final class Logic {
                         Step s = eliminate("Rascacielos", 4, new int[]{pa[0], pa[1], pb[0], pb[1]},
                                 common(e1, e2), bit(d), bit(d));
                         if (s == null) continue;
+                        s.ends = new int[]{e1, e2};
                         s.where = t("El {0} tiene solo dos sitios en {1} y en {2}.", d, unitName(base + a), unitName(base + b));
                         s.why = t("Al menos una de las puntas, {0} o {1}, será {2}. Descártalo en las celdas que ven a ambas.",
                                 cellName(e1), cellName(e2), d);
@@ -513,6 +541,7 @@ public final class Logic {
                     if (b <= a || cand[b] != ((cand[p] & ~cand[a]) | z)) continue;
                     Step s = eliminate("XY-Wing", 4, new int[]{p, a, b}, common(a, b), z, cand[p] | z);
                     if (s == null) continue;
+                    s.ends = new int[]{a, b};
                     wingText(s, p, a, b, z);
                     return s;
                 }
@@ -531,6 +560,7 @@ public final class Logic {
                     int z = cand[a] & cand[b];
                     Step s = eliminate("XYZ-Wing", 4, new int[]{p, a, b}, common(p, a, b), z, cand[p]);
                     if (s == null) continue;
+                    s.ends = s.cells;
                     wingText(s, p, a, b, z);
                     return s;
                 }
@@ -594,6 +624,7 @@ public final class Logic {
                         Step s = eliminate("W-Wing", EXTREME, new int[]{a, b, p[0], p[1]}, common(a, b), z, cand[a]);
                         if (s == null) continue;
                         s.chain = s.cells;
+                        s.ends = new int[]{a, b};
                         s.where = t("{0} y {1} tienen los mismos dos candidatos, {2}. Mira dónde cabe el {3} {4}.",
                                 cellName(a), cellName(b), digitList(cand[a]), x, inUnit(u));
                         s.why = t("El {0} irá en {1} o en {2}, así que {3} y {4} no pueden ser {0} a la vez. Una de las dos será {5}: descártalo donde ven ambas.",
@@ -637,6 +668,7 @@ public final class Logic {
                         Step s = eliminate("Cadena de un número", EXTREME, cells, common(start, on), bit(d), bit(d));
                         if (s != null) {
                             s.chain = cells;
+                            s.ends = new int[]{start, on};
                             s.where = t("Sigue el {0} por este camino: {1}.", d, route(cells));
                             s.why = t("Si {0} no es {1}, la cadena obliga a que lo sea {2}. Una de las dos lo será: descarta el {1} donde ven ambas.",
                                     cellName(start), d, cellName(on));
@@ -692,6 +724,7 @@ public final class Logic {
                         Step s = eliminate("Cadena XY", EXTREME, cells, common(start, n), bit(z), bit(z));
                         if (s == null) continue;
                         s.chain = cells;
+                        s.ends = new int[]{start, n};
                         s.where = t("Recorre estas celdas de dos candidatos: {0}.", route(cells));
                         s.why = t("Si {0} no es {1}, cada celda fuerza la siguiente y {2} acaba siendo {1}. Una de las dos lo será: descarta el {1} donde ven ambas.",
                                 cellName(start), z, cellName(n));

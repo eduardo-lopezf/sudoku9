@@ -8,7 +8,7 @@ import java.util.stream.IntStream;
 public class EngineTest {
     static final java.util.concurrent.atomic.AtomicInteger drift = new java.util.concurrent.atomic.AtomicInteger();
     static final java.util.concurrent.atomic.AtomicInteger longTail = new java.util.concurrent.atomic.AtomicInteger();
-    static final java.util.concurrent.atomic.AtomicInteger soft = new java.util.concurrent.atomic.AtomicInteger();
+    static final Map<Integer, Integer> soft = new java.util.concurrent.ConcurrentHashMap<>();
     static final Map<String, int[]> load = new java.util.concurrent.ConcurrentHashMap<>();
 
     static void check(boolean ok, String msg) {
@@ -25,11 +25,11 @@ public class EngineTest {
         for (String s : bank) per[s.charAt(0) - '0']++;
         for (int i = 0; i < n; i++) check(per[i] >= 50, "Pocos sudokus de nivel " + Logic.LEVELS[i] + ": " + per[i]);
         rules(bank.get(0));
-        int extreme = per[5] + per[6] + per[7];
+        int extreme = per[5] + per[6] + per[7] + per[8];
         check(drift.get() * 10 <= extreme, "Demasiadas variantes cambian de grado: " + drift + " de " + extreme);
         check(longTail.get() * 10 <= per[7], "Demasiadas variantes de Extremo III con final fácil: " + longTail);
-        check(soft.get() * 10 <= per[Logic.MASTER], "Demasiadas variantes de Maestro flojas: " + soft);
-        System.out.println("Variantes de Maestro fuera de criterio: " + soft + " de " + per[Logic.MASTER]);
+        soft.forEach((l, k) -> check(k * 10 <= per[l], "Demasiadas variantes fuera del criterio de " + Logic.LEVELS[l] + ": " + k));
+        System.out.println("Variantes fuera del criterio de su nivel, de Fácil a Maestro: " + soft);
         System.out.println("Variantes de Extremo III con final largo: " + longTail + " de " + per[7]);
         System.out.println("Variantes extremas que cambian de grado: " + drift + " de " + extreme);
         System.out.println("OK " + bank.size() + " sudokus " + Arrays.toString(per));
@@ -45,19 +45,12 @@ public class EngineTest {
         int[] q = Grid.shuffle(p, new Random(seed));
         check(Grid.solve(q, 2, null, null) == 1, "La variante no es única " + line);
         Logic.Profile o = Logic.profile(p), t = Logic.profile(q);
-        check(level == Logic.SPARSE ? Logic.sparse(o) : Logic.grade(o) == level, "Nivel mal etiquetado " + line);
-        if (level == Logic.SPARSE - 1) {
-            check(Logic.enduring(o), "Extremo III con final fácil " + line);
-            if (t.tail > Logic.MAX_TAIL + 6) longTail.incrementAndGet();
-        }
-        check(level > 0 || o.clues >= Logic.EASY_CLUES, "Fácil con pocos números " + line);
-        if (level == Logic.MASTER) {
-            check(Logic.demanding(o), "Maestro flojo " + line);
-            if (!Logic.demanding(t)) soft.incrementAndGet();
-        }
+        check(Logic.fits(o, level), "Fuera del criterio de " + Logic.LEVELS[level] + " " + line);
+        if (level == Logic.SPARSE - 1 && t.tail > Logic.MAX_TAIL + 6) longTail.incrementAndGet();
+        if (level <= Logic.MASTER && !Logic.fits(t, level)) soft.merge(level, 1, Integer::sum);
         // El orden de búsqueda puede variar la carga, pero no la clase de técnica ni el primer atasco.
         check(t.level == o.level && t.wall == o.wall, "La variante cambia de nivel " + line);
-        if (level >= Logic.EXTREME && level < Logic.SPARSE && Logic.grade(t) != level) drift.incrementAndGet();
+        if (level >= Logic.EXTREME && Logic.grade(t) != Math.min(level, Logic.SPARSE - 1)) drift.incrementAndGet();
         if (level >= Logic.EXTREME) load.merge(Logic.LEVELS[level], new int[]{t.load, t.load, t.load, 1}, (x, y) ->
                 new int[]{Math.min(x[0], y[0]), Math.max(x[1], y[1]), x[2] + y[2], x[3] + 1});
         int[] v = p.clone(), c = Grid.candidates(v);

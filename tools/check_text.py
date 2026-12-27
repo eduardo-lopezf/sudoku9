@@ -6,7 +6,7 @@ en = dict(zip(lines[::2], lines[1::2]))
 bad = [f"Repetido: {k}" for k in set(lines[::2]) if lines[::2].count(k) > 1]
 if len(lines) % 2: bad.append("Falta una línea: textos y traducciones van por parejas")
 # Mensajes de fallos internos y nombres que no se traducen.
-SKIP = re.compile(r"Sudoku Nueve(\\t.*| | · )?|Sudoku sin solución|Demasiado grande|Texto repetido: |Sin traducir: |Pareja|Trío|Cuarteto|Mukyū|Kyū|Shodan|Nidan|Sandan|Yondan|Godan|Jūdan|Jūgodan|ViewConstructor|\n?fin\n?")
+SKIP = re.compile(r"Sudoku Nueve(\\t.*| | · )?|Sudoku sin solución|Demasiado grande|Texto repetido: |Sin traducir: |Pareja|Trío|Cuarteto|Mukyū|Kyū|Shodan|Nidan|Sandan|Yondan|Godan|Rokudan|Nanadan|Hachidan|Kudan|Jūdan|Jūichidan|Jūnidan|Jūsandan|Jūyondan|Jūgodan|ViewConstructor|\n?fin\n?")
 STR = r'"(?:[^"\\]|\\.)*"'
 used = set()
 for f in glob.glob("src/**/*.java", recursive=True):

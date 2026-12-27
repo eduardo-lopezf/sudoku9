@@ -110,7 +110,7 @@ También es 17. No puede ser menor, porque con 16 no hay solución única, y la 
 El motor lo completa solo con Última celda libre, Único candidato y Único oculto. Lo mismo ocurrió con los 11 sudokus de 17 pistas, emparentados entre sí, que se probaron. Pocas pistas no significa, por tanto, gran dificultad.
 
 - **No todos los de 17 están comprobados:** la colección de Gordon Royle reúne [49.151 sudokus de 17 pistas](https://content.iospress.com/articles/icga-journal/icg36302). Falta pasarla por el motor para saber si los resuelve todos.
-- **El banco de la app no llega al mínimo:** su sudoku con menos pistas tiene 20, y casi todos los del nivel Pocos números tienen 22.
+- **El banco de la app no llega al mínimo:** su sudoku con menos pistas tiene 21, y casi todos los del nivel Pocos números tienen 22.
 
 ### ¿Podrían otras técnicas resolver sudokus con menos de 17?
 

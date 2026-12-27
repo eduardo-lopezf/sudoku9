@@ -90,8 +90,8 @@ Todas sus posiciones están en {0}. Por eso puedes descartar el {1} en el resto 
 All its positions are in {0}. That lets you rule out {1} from the rest of that box.
 Compara los candidatos de {0}.
 Compare the candidates in {0}.
-Esas {0} celdas se reparten {1}, así que puedes descartarlos en el resto de {2}.
-Those {0} cells share {1} between them, so you can rule them out from the rest of {2}.
+Esas {0} celdas se reparten {1}, así que {2} puedes descartarlos en las demás.
+Those {0} cells share {1} between them, so {2} you can rule them out of the others.
 Busca {0} {1}.
 Look for {0} {1}.
 Solo caben en {0}, así que esas celdas no pueden contener otra cosa.
@@ -765,10 +765,8 @@ Jūdan (十段) means “tenth rank”, the highest in many martial arts. You ha
 Fifteenth dan!
 Jūgodan (十五段) significa «decimoquinto grado», el más alto de Sudoku Nueve. Con muy pocos números has llegado hasta la cima.
 Jūgodan (十五段) means “fifteenth rank”, the highest in Sudoku Nueve. With very few numbers, you have reached the top.
-Completa un nivel {0} sin errores ni ayudas y ganarás el grado {1}.
-Complete one {0} level without mistakes or help and you'll earn the {1} rank.
-Completa {0} niveles {1} sin errores ni ayudas y ganarás el grado {2}.
-Complete {0} {1} levels without mistakes or help and you'll earn the {2} rank.
+Completa un sudoku {0} sin errores ni ayudas y ganarás el grado {1}.
+Complete one {0} puzzle without mistakes or help and you'll earn the {1} rank.
 Qué suele representar
 What it usually stands for
 El principiante que empieza a practicar y todavía no tiene grado
@@ -791,8 +789,8 @@ Un grado más allá de la escala habitual, que muy pocas escuelas usan
 A rank beyond the usual scale, used by very few schools
 Parado {0}
 Stopped {0}
-Has conseguido los nueve grados. ¡Enhorabuena!
-You have earned all nine ranks. Congratulations!
+Has conseguido todos los grados. ¡Enhorabuena!
+You have earned every rank. Congratulations!
 Cerrar
 Close
 Jugar {0}
@@ -809,8 +807,8 @@ Nuevo grado: {0}
 New rank: {0}
 {0} de {1} para el grado {2}
 {0} of {1} towards {2}
-Los grados se ganan en orden: Mukyū, con cualquier sudoku; Kyū, con lecciones y retos, y los demás, con varios sudokus de su nivel sin errores ni ayudas. Toca un grado para ver qué significa o cómo conseguirlo.
-Ranks are earned in order: Mukyū with any puzzle, Kyū with lessons and challenges, and the rest with several puzzles at their level without mistakes or help. Tap a rank to see what it means or how to earn it.
+Los grados se ganan en orden: Mukyū, con cualquier sudoku; Kyū, con lecciones y retos, y los demás, con sudokus de su nivel sin errores ni ayudas. Toca un grado para ver qué significa o cómo conseguirlo.
+Ranks are earned in order: Mukyū with any puzzle, Kyū with lessons and challenges, and the rest with puzzles at their level without mistakes or help. Tap a rank to see what it means or how to earn it.
 Los grados se ganan en orden: ahora toca {0}
 Ranks are earned in order: next is {0}
 Para el grado {0} solo cuentan las partidas sin errores ni ayudas
@@ -833,8 +831,10 @@ Demuestra lo aprendido
 Show what you've learned
 Fáciles sin errores ni ayudas
 Easy puzzles without mistakes or help
-Vale cualquier sudoku Fácil que completes sin equivocarte y sin usar Pista ni Auto.
-Any Easy puzzle counts if you complete it without mistakes and without using Hint or Auto.
+Medio sin errores ni ayudas
+Medium puzzle without mistakes or help
+Se abre al completar las {0} lecciones, los {1} sudokus Fáciles y el Medio
+Opens when you complete the {0} lessons, the {1} Easy sudokus and the Medium one
 Jugar más rápido
 Play faster
 Notas rápidas
@@ -899,8 +899,8 @@ Ya las aprendiste en la senda de Yondan. Repásalas cuando quieras.
 You already learned them on the Yondan path. Review them whenever you like.
 Qué significa este grado
 What this rank means
-Nueve grados conseguidos
-All nine ranks earned
+Todos los grados conseguidos
+Every rank earned
 {0} de {1} para {2}
 {0} of {1} towards {2}
 Las lecciones se desbloquean al avanzar por las sendas.
@@ -957,44 +957,68 @@ Try again
 Volver a la senda
 Back to the path
 # ---- Exámenes de jūdan y jūgodan ----
-Enseñar: el porqué de cada jugada
-Teaching: the reason behind each move
+El alumno: corregir también es enseñar
+The student: correcting is teaching too
 Los cinco elementos
 The five elements
 el reto sakki
 the sakki test
-la prueba de enseñar
-the teaching test
+la prueba del alumno
+the student test
 los cinco elementos
 the five elements
 Qué simboliza
 What it symbolises
-Enseñar
-Teaching
-Shihan (師範) es el maestro que sirve de ejemplo. En muchas artes marciales, llegar a lo más alto no es vencer a más rivales, sino transmitir lo aprendido. Quien enseña necesita entender el porqué de cada movimiento. En el sudoku, es saber explicar una jugada, no solo hacerla.
-Shihan (師範) is the master who sets an example. In many martial arts, reaching the top is not about beating more rivals but about passing on what you have learned. Those who teach need to understand the reason behind each movement. In sudoku, it means being able to explain a move, not just make it.
+El alumno
+The student
+Shihan (師範) es el maestro que sirve de ejemplo. En muchas artes marciales, llegar a lo más alto no es vencer a más rivales, sino transmitir lo aprendido. Quien enseña necesita entender el porqué de cada movimiento. En el sudoku, es ver dónde falla la jugada de otro, no solo acertar con la tuya.
+Shihan (師範) is the master who sets an example. In many martial arts, reaching the top is not about beating more rivals but about passing on what you have learned. Those who teach need to understand the reason behind each movement. In sudoku, it means seeing where someone else’s move goes wrong, not just getting your own right.
 La prueba
 The test
-Verás {0} jugadas ya hechas, cada una de una técnica distinta. En cada una, elige la técnica que la justifica.
-You will see {0} moves already made, each from a different technique. For each one, choose the technique that justifies it.
+Un alumno te explica {0} jugadas, cada una de una técnica distinta. Unas están bien y otras tienen un solo fallo. Decide si la jugada vale o toca la celda donde falla.
+A student explains {0} moves to you, each from a different technique. Some are right and others have a single mistake. Decide whether the move works or tap the cell where it goes wrong.
+Dónde puede fallar
+Where it can go wrong
+Unas veces no ha visto un candidato que rompe el patrón: toca la celda que lo tiene. Otras, el patrón es bueno, pero descarta de más: toca el descarte que sobra.
+Sometimes the student has missed a candidate that breaks the pattern: tap the cell that has it. Other times the pattern is right but they rule out too much: tap the candidate that should stay.
 Acierta al menos {0} de las {1}. No hay límite de tiempo y puedes repetirla las veces que quieras.
 Get at least {0} of the {1} right. There is no time limit and you can repeat it as often as you like.
-Mira primero las celdas marcadas y pregúntate qué tienen en común. Después, qué número desaparece y dónde.
-Look at the highlighted cells first and ask yourself what they have in common. Then see which number disappears and where.
+Comprueba en las notas cada cosa que dice, sin dar nada por hecho. Después, mira uno por uno los candidatos tachados.
+Check everything they say against the notes, taking nothing for granted. Then look at the crossed-out candidates one by one.
 el {0} en {1}
 {0} in {1}
-Por las celdas {0} se descarta {1}. ¿Qué técnica lo justifica?
-Because of cells {0}, you can rule out {1}. Which technique justifies it?
+El alumno ve «{0}»
+The student sees “{0}”
+Descarta {0}.
+They rule out {0}.
+¿Vale la jugada? Si no, toca la celda que rompe el patrón o el descarte que sobra.
+Does the move work? If not, tap the cell that breaks the pattern or the candidate that should stay.
+Está bien
+It is right
+Falla en…
+Wrong at…
+Falla en {0}
+Wrong at {0}
 Jugada {0} de {1} · Aciertos: {2}
 Move {0} of {1} · Correct: {2}
 Ya puedes enseñar: prueba superada
 You are ready to teach: test passed
 Aún no: repasa las lecciones y vuelve
 Not yet: review the lessons and come back
-¡Bien explicado! Es «{0}».
-Well explained! It is “{0}”.
-No es esa. Es «{0}».
-Not that one. It is “{0}”.
+Bien visto: la jugada es correcta
+Well spotted: the move is right
+La jugada era correcta
+The move was right
+Bien corregido
+Well corrected
+Se te ha escapado un fallo
+You missed a mistake
+El fallo estaba en otra celda
+The mistake was in another cell
+El alumno no ha visto que el {0} también cabe en {1}. Eso rompe el patrón, así que no puede descartar nada. Y ese {0} es justo el que va ahí.
+The student has not seen that {0} also fits in {1}. That breaks the pattern, so they cannot rule anything out. And {0} is the very number that goes there.
+El patrón es bueno, pero sobra el descarte del {0} en {1}: esa celda no ve a {2}.
+The pattern is right, but {0} should stay in {1}: that cell does not see {2}.
 {0} sudokus {1} y {2}
 {0} {1} puzzles and {2}
 Solo te falta el examen final, en la senda de {0}
@@ -1088,22 +1112,24 @@ Ese número no iba ahí, y durante la cuenta atrás no se puede fallar.
 That number didn't go there, and no mistakes are allowed during the countdown.
 Reto no superado
 Test not passed
+Además, el número marcado había cambiado.
+Also, the highlighted number had changed.
 Modo de prueba: todo está desbloqueado y los exámenes no cuentan.
 Test mode: everything is unlocked and exams don't count.
 Modo de prueba: no cuenta para el grado.
 Test mode: it doesn't count towards the rank.
 Reto sakki
 Sakki test
-Juega un sudoku {0}, como en una partida normal. En cualquier momento, uno de los números que has puesto cambiará por otro incorrecto, sin sonido ni aviso, y no chocará con ningún otro a la vista.
-Play a {0} puzzle, just like a normal game. At any moment, one of the numbers you have placed will change to a wrong one, with no sound or warning, and it won't clash with any other number in sight.
+Juega un sudoku {0}, como en una partida normal. En cualquier momento, mientras escribes en otra parte, uno de los números que has puesto cambiará por otro incorrecto, sin sonido ni aviso, y no chocará con ningún otro a la vista.
+Play a {0} puzzle, just like a normal game. At any moment, while you are writing somewhere else, one of the numbers you have placed will change to a wrong one, with no sound or warning, and it won't clash with any other number in sight.
 Cómo se esquiva
 How to dodge it
 Cuando notes el cambio, toca ese número y pulsa «Esquivar». Tienes {0} segundos. Si señalas un número correcto, el reto termina.
 When you notice the change, tap that number and press “Dodge”. You have {0} seconds. If you point at a correct number, the test ends.
 Si lo descubres, empieza una cuenta atrás para terminar el sudoku: cuanto más te falte, más tiempo tendrás. Desde ese momento no puedes fallar ni una vez, ni salir de la app.
 If you spot it, a countdown starts for you to finish the puzzle: the more you have left, the more time you get. From then on you cannot make a single mistake or leave the app.
-Puedes usar notas, marcas y Deshacer, pero no hay Pista ni Auto. Antes del ataque, un número que no va ahí no se escribe. Puedes repetir el reto las veces que quieras, siempre con otro tablero.
-You can use notes, marks and Undo, but there is no Hint or Auto. Before the attack, a number that doesn't belong is not written. You can repeat the test as often as you like, always with a new board.
+Puedes usar notas, marcas y Deshacer, pero no hay Pista ni Auto. Antes del ataque, un número que no va ahí no se escribe, y al tercer error el reto termina. Puedes repetir el reto las veces que quieras, siempre con otro tablero.
+You can use notes, marks and Undo, but there is no Hint or Auto. Before the attack, a number that doesn't belong is not written, and the third mistake ends the test. You can repeat the test as often as you like, always with a new board.
 Esquivar
 Dodge
 ¡Esquivado! Termina el sudoku sin fallar.
@@ -1170,16 +1196,18 @@ El muro
 The wall
 Nintai (忍耐) es la perseverancia. Su primer carácter, 忍, es también el de «ninja»: une una hoja (刃) y un corazón (心), y suele explicarse como mantener el corazón sereno bajo el filo. No es quedarse quieto, sino resistir el impulso hasta ver el camino. En el sudoku, es no adivinar cuando te atascas.
 Nintai (忍耐) is perseverance. Its first character, 忍, is also the one in “ninja”: it joins a blade (刃) and a heart (心), and is often explained as keeping the heart calm under the edge. It is not standing still, but resisting the impulse until you see the way. In sudoku, it means not guessing when you get stuck.
-Verás un sudoku {0} detenido en un muro: ya no queda ninguna jugada sencilla. Con tiempo y técnica, siempre hay un número que se puede deducir. Encuéntralo y escríbelo.
-You will see a {0} puzzle stopped at a wall: there are no simple moves left. With time and technique, there is always a number that can be deduced. Find it and write it.
+Verás un sudoku {0} detenido en un muro: ya no queda ninguna jugada sencilla. Primero, descarta un candidato que puedas justificar con una técnica de las lecciones. Después, escribe un número que se pueda deducir.
+You will see a {0} puzzle stopped at a wall: there are no simple moves left. First, rule out a candidate you can justify with a technique from the lessons. Then write a number that can be deduced.
 Supera {0} muros seguidos. Solo tienes un intento en cada uno, y si fallas vuelves a empezar la cuenta después de {1} segundos de pausa. No hay límite de tiempo y tu avance se guarda.
 Get past {0} walls in a row. You have a single try at each one, and if you miss, the count starts again after a {1}-second pause. There is no time limit and your progress is saved.
-Las notas ya están puestas. Quita con «Escribir notas» las que vayas descartando hasta que una celda, o un número en su fila, columna o bloque, se quede con una sola opción.
-The notes are already filled in. Use “Write notes” to remove the ones you rule out until a cell, or a number in its row, column or box, has only one option left.
+Las notas ya están puestas y limpias de lo sencillo. Resalta un número con el teclado para ver dónde cabe. Después del descarte, quita con «Escribir notas» lo que sobre hasta que una celda, o un número en su fila, columna o bloque, se quede con una sola opción.
+The notes are already filled in, with the easy ones removed. Highlight a number with the keypad to see where it fits. After ruling out your candidate, use “Write notes” to remove whatever is left over until a cell, or a number in its row, column or box, has only one option left.
 Llevas {0} de {1} muros seguidos
 You have passed {0} of {1} walls in a row
-Encuentra un número que se pueda deducir. Solo tienes un intento.
-Find a number that can be deduced. You only have one try.
+Descarta un candidato que puedas justificar con una técnica. Solo tienes un intento.
+Rule out a candidate you can justify with a technique. You only have one try.
+Ahora escribe un número que se pueda deducir.
+Now write a number that can be deduced.
 Respira: {0} s
 Breathe: {0} s
 Siguiente muro
@@ -1549,8 +1577,8 @@ El saludo final
 The final bow
 Un golpe secreto
 A secret strike
-Conocimiento
-Knowledge
+Trofeo de sabiduría
+Wisdom trophy
 Los fundamentos: conocer el sudoku
 The basics: getting to know sudoku
 los fundamentos
@@ -1626,7 +1654,7 @@ Two people look at the same row. One sees cells; the other, numbers. Whoever can
 El reverso de una tela enseña cómo está tejido el dibujo. Ura (裏) es ese reverso: lo que una fila no muestra suele explicar lo que muestra.
 The back of a fabric shows how the pattern is woven. Ura (裏) is that reverse side: what a row does not show often explains what it does.
 Nidan (二段) es el segundo grado, y el segundo paso enseña algo que el primero no puede: hay más de una forma de mirar lo mismo.
-Nidan (二段) is the second grade, and the second step teaches something the first cannot: there is more than one way to look at the same thing.
+Nidan (二段) is the second rank, and the second step teaches something the first cannot: there is more than one way to look at the same thing.
 En dos filas, el 6 solo cabe en las mismas dos columnas. No sabes en qué esquinas está, pero ocupará las dos columnas, así que sobra en el resto de ellas. Eso es un X-Wing.
 In two rows, the 6 only fits in the same two columns. You don’t know which corners it is in, but it will take up both columns, so it can be removed from the rest of them. That is an X-Wing.
 No hace falta buscar grupos de cinco. Si cinco celdas vacías de nueve forman un grupo desnudo, las otras cuatro forman uno oculto. Siempre hay una cara más pequeña.
@@ -1678,7 +1706,7 @@ Checking is not distrust. It is taking care of what you have already done.
 Seguir un camino falso no es perder el tiempo, si al volver sabes por qué era falso.
 Following a false path is not a waste of time if you come back knowing why it was false.
 Godan (五段) es el quinto grado. A estas alturas ya no te distingue saber más jugadas, sino entender por qué funcionan.
-Godan (五段) is the fifth grade. By now, what sets you apart is no longer knowing more moves, but understanding why they work.
+Godan (五段) is the fifth rank. By now, what sets you apart is no longer knowing more moves, but understanding why they work.
 Quien vigila un solo lado recibe el golpe por el otro. En un tablero difícil, mantén la vista amplia: a veces lo importante ocurre lejos de donde miras.
 Whoever watches only one side is hit from the other. On a hard board, keep a wide view: sometimes what matters happens far from where you are looking.
 Un imposible enseña tanto como un acierto. Si poner un 4 deja otra celda sin ningún número posible, ese 4 queda descartado con la misma certeza que si ya hubiera un 4 en su fila.
@@ -1696,7 +1724,7 @@ Explaining a move to someone else is a good way to find out whether you understo
 El camino más corto hacia la solución no siempre es el que más enseña.
 The shortest path to the solution is not always the one that teaches the most.
 Jūdan (十段) es el décimo grado, y muchas escuelas no cuentan más allá. El maestro no deja de aprender ahí: deja de contar.
-Jūdan (十段) is the tenth grade, and many schools count no further. A master does not stop learning there: they stop counting.
+Jūdan (十段) is the tenth rank, and many schools count no further. A master does not stop learning there: they stop counting.
 Un buen maestro no resuelve el tablero por ti. Señala una celda, calla y te deja el gusto de verlo.
 A good teacher does not solve the board for you. They point to a cell, say nothing and leave you the joy of seeing it.
 Un ordenador resuelve un sudoku de 9 × 9 en un instante. Lo difícil empieza al agrandar el tablero: no se conoce ningún método que siga siendo rápido por mucho que crezca.
@@ -1721,17 +1749,183 @@ Nadie encontrará un sudoku de 16 números con solución única. Se sabe porque 
 Nobody will find a 16-number sudoku with a single solution. We know because a computer checked every case that was needed. Some truths are reached with an idea; others, with patience.
 Quita números de un sudoku hasta que quitar cualquier otro permita una segunda solución. Has llegado a un sudoku minimal: no le sobra nada. Puede tener 17 números o bastantes más.
 Remove numbers from a sudoku until removing any other would allow a second solution. You have reached a minimal sudoku: nothing in it is spare. It may have 17 numbers or quite a few more.
-Rollo de {0}
-{0} scroll
-Rollo de conocimientos
-Scroll of knowledge
-Lo que has ganado con partidas limpias
-What you have earned with clean games
-{0} de {1} conocimientos
-{0} of {1} pieces of knowledge
-Modo de prueba: los conocimientos atenuados aún no los has ganado.
-Test mode: you have not earned the dimmed ones yet.
-Completa un sudoku {0} sin errores, Pista ni Auto y ganarás aquí tu primer conocimiento.
-Complete a sudoku ({0}) with no mistakes, Hint or Auto to earn your first piece of knowledge here.
+Pergamino de Sabiduría
+Scroll of Wisdom
+Trofeos que ganas con partidas limpias
+Trophies you earn with clean games
+{0}: {1} de {2} trofeos de sabiduría
+{0}: {1} of {2} wisdom trophies
+Modo de prueba: los trofeos en gris aún no los has obtenido.
+Test mode: you do not have the gray trophies yet.
+Completa un sudoku {0} sin errores, Pista ni Auto y ganarás aquí tu primer trofeo de sabiduría.
+Complete a sudoku ({0}) with no mistakes, Hint or Auto to earn your first wisdom trophy here.
 Cada sudoku {0} que completes sin errores, Pista ni Auto añade otro.
 Each sudoku ({0}) you complete with no mistakes, Hint or Auto adds another one.
+Un regalo al ganar este grado
+A gift when you earn this rank
+Un regalo por ganar el grado Mukyū: lo esencial para empezar el camino.
+A gift for earning the Mukyū rank: the essentials to start the path.
+Al ganar el grado {0} recibirás estos trofeos de regalo.
+When you earn the {0} rank, you will receive these trophies as a gift.
+Para empezar el camino, te regalamos {0} trofeos de sabiduría. Te esperan en el Pergamino de Sabiduría de esta senda.
+To start the path, here is a gift of {0} wisdom trophies. They are waiting for you in this path’s Scroll of Wisdom.
+Ver mi regalo
+See my gift
+¡Sexto dan!
+Sixth dan!
+Rokudan (六段) significa «sexto grado». Lo que antes te costaba empieza a salir con naturalidad.
+Rokudan (六段) means “sixth rank”. What used to be hard is starting to come naturally.
+Responder con naturalidad: la forma ya no se piensa, se tiene
+Responding naturally: the form is no longer thought about, it is part of you
+¡Séptimo dan!
+Seventh dan!
+Nanadan (七段) significa «séptimo grado». Has vuelto al tablero difícil sin perder el cuidado: eso también se entrena.
+Nanadan (七段) means “seventh rank”. You have returned to the hard board without losing your care: that takes training too.
+La constancia: seguir practicando cuando ya no hay que demostrar nada
+Perseverance: practising on when there is nothing left to prove
+¡Octavo dan!
+Eighth dan!
+Hachidan (八段) significa «octavo grado». Cada sudoku limpio confirma el anterior: ya no es suerte, es oficio.
+Hachidan (八段) means “eighth rank”. Each clean puzzle confirms the last one: it is no longer luck, it is craft.
+Muchos años de dedicación; pocas personas llegan hasta aquí
+Many years of dedication; few people get this far
+¡Noveno dan!
+Ninth dan!
+Kudan (九段) significa «noveno grado». Estás a un paso del décimo dan, y sabes que ese paso se da igual que el primero.
+Kudan (九段) means “ninth rank”. You are one step from tenth dan, and you know that step is taken just like the first.
+La antesala del décimo dan
+The threshold of tenth dan
+¡Undécimo dan!
+Eleventh dan!
+Jūichidan (十一段) significa «undécimo grado». Pasada la cima habitual, el camino continúa con los pies en el suelo.
+Jūichidan (十一段) means “eleventh rank”. Beyond the usual summit, the path goes on with both feet on the ground.
+Un grado poco habitual, que algunas escuelas asocian a la tierra (地, chi): la firmeza
+An uncommon rank that some schools associate with earth (地, chi): firmness
+¡Duodécimo dan!
+Twelfth dan!
+Jūnidan (十二段) significa «duodécimo grado». Cada tablero es distinto y tú te adaptas a todos.
+Jūnidan (十二段) means “twelfth rank”. Every board is different, and you adapt to them all.
+Un grado poco habitual, que algunas escuelas asocian al agua (水, sui): la adaptación
+An uncommon rank that some schools associate with water (水, sui): adaptation
+¡Decimotercer dan!
+Thirteenth dan!
+Jūsandan (十三段) significa «decimotercer grado». Ves la jugada y no dudas: decidir también es una técnica.
+Jūsandan (十三段) means “thirteenth rank”. You see the move and do not hesitate: deciding is a technique too.
+Un grado poco habitual, que algunas escuelas asocian al fuego (火, ka): la decisión
+An uncommon rank that some schools associate with fire (火, ka): decisiveness
+¡Decimocuarto dan!
+Fourteenth dan!
+Jūyondan (十四段) significa «decimocuarto grado». Resuelves lo más difícil con ligereza. Solo queda un grado por delante.
+Jūyondan (十四段) means “fourteenth rank”. You solve the hardest puzzles with a light touch. Only one rank lies ahead.
+Un grado poco habitual, que algunas escuelas asocian al viento (風, fū): la ligereza
+An uncommon rank that some schools associate with wind (風, fū): lightness
+Un sudoku {0} sin errores ni ayudas
+One {0} puzzle without mistakes or help
+Cuenta el primero que completes sin equivocarte y sin usar Pista ni Auto después de ganar el grado {0}.
+The first one you complete without mistakes and without using Hint or Auto after earning the {0} rank counts.
+Un regalo por ganar el grado {0}: sus enseñanzas.
+A gift for earning the {0} rank: its teachings.
+Con este grado te regalamos {0} trofeos de sabiduría. Te esperan en el Pergamino de Sabiduría de esta senda.
+With this rank comes a gift of {0} wisdom trophies. They are waiting for you in this path’s Scroll of Wisdom.
+El último número merece la misma mirada que el primero.
+The last number deserves the same look as the first.
+Zanshin (残心) une «permanecer» y «corazón». El sudoku se acaba, pero la atención se queda un momento más.
+Zanshin (残心) joins “to remain” and “heart”. The puzzle ends, but your attention stays a moment longer.
+Cada fila completa suma 45, pero sumar 45 no prueba que esté bien: nueve cincos también lo suman. Una comprobación puede avisar de un error sin garantizar un acierto.
+Every complete row adds up to 45, but adding up to 45 does not prove it is right: nine fives do too. A check can reveal a mistake without guaranteeing a correct answer.
+Demasiado cerca ves una celda; demasiado lejos, solo un tablero.
+Too close, you see one cell; too far away, only a board.
+Maai (間合い) es la distancia entre dos que se enfrentan. En el sudoku también se ajusta: acércate para comprobar y aléjate para descubrir.
+Maai (間合い) is the distance between two opponents. In sudoku you adjust it too: move in to check, step back to discover.
+Dos sudokus completos y distintos nunca se diferencian en una sola celda: como mínimo, en cuatro. Entre dos soluciones siempre hay una distancia.
+Two different completed sudokus never differ in just one cell: they differ in at least four. There is always a distance between two solutions.
+Si un camino se cierra, el tablero no se ha cerrado.
+If one path closes, the board has not closed.
+Henka (変化) es «cambio». Una técnica aprendida es un punto de partida: cada tablero te pide su propia versión.
+Henka (変化) means “change”. A technique you have learned is a starting point: each board asks for its own version.
+Gira, refleja, reordena y cambia los números: muchos sudokus completos son el mismo disfrazado. Sin contar disfraces, quedan 5.472.730.538.
+Rotate, reflect, reorder and swap the numbers: many completed sudokus are the same one in disguise. Without counting disguises, 5,472,730,538 remain.
+La dificultad está en el tablero. La calma la pones tú.
+The difficulty is on the board. The calm comes from you.
+Fudōshin (不動心) es «corazón que no se mueve». No es no sentir la duda, sino no dejar que ella escriba el número.
+Fudōshin (不動心) means “a heart that does not move”. It is not about feeling no doubt, but about not letting doubt write the number.
+Dos personas resuelven el mismo sudoku en distinto orden y llegan al mismo final. Cambia el camino, no la solución: en matemáticas, lo que no cambia se llama invariante.
+Two people solve the same sudoku in a different order and reach the same end. The path changes, not the solution: in mathematics, what does not change is called an invariant.
+Un número seguro sostiene a todos los que vienen después.
+One certain number supports all those that come after it.
+La tierra (地) no tiene prisa ni se aparta. Apoya cada jugada en algo que ya sepas y podrás levantar encima todo lo demás.
+Earth (地) does not hurry or step aside. Rest every move on something you already know and you can build everything else on top.
+Todo el sudoku descansa en tres reglas: no repetir en fila, columna ni bloque. En matemáticas, esas bases que se aceptan al empezar se llaman axiomas.
+All of sudoku rests on three rules: no repeats in a row, a column or a box. In mathematics, the foundations you accept at the start are called axioms.
+El agua no discute con la piedra: la rodea.
+Water does not argue with the stone: it flows around it.
+El agua (水) toma la forma del recipiente sin dejar de ser agua. Cambia de técnica cuando el tablero lo pida, pero no de cuidado.
+Water (水) takes the shape of its container and is still water. Change your technique when the board asks for it, but never your care.
+Intercambia dos filas de la misma banda de tres bloques: el sudoku sigue siendo válido. Si son de bandas distintas, casi siempre se rompe. No todo cambio conserva la forma.
+Swap two rows in the same band of three boxes: the sudoku is still valid. If they are in different bands, it almost always breaks. Not every change preserves the form.
+Cuando la razón está completa, esperar ya no añade nada.
+Once the reason is complete, waiting adds nothing.
+El fuego (火) alumbra y también quema. Decide deprisa cuando veas el porqué, nunca para dejar de buscarlo.
+Fire (火) gives light, and it also burns. Decide quickly when you see the reason, never to stop looking for it.
+Diez celdas con dos opciones dan 1.024 combinaciones. Decide una con certeza y quedan, como mucho, 512. Cada decisión segura reduce al menos a la mitad lo que falta por explorar.
+Ten cells with two options each give 1,024 combinations. Settle one with certainty and at most 512 remain. Each certain decision cuts what is left to explore at least in half.
+Cuanto menos cargas, más lejos miras.
+The less you carry, the further you see.
+El viento (風) no se ve, pero mueve las hojas. Un número tampoco actúa solo en su celda: fíjate en lo que mueve a su alrededor.
+You cannot see the wind (風), but it moves the leaves. A number does not act only in its own cell either: notice what it moves around it.
+Si en un sudoku faltan dos números entre los iniciales, puedes intercambiarlos en la solución y obtener otra. Por eso hacen falta al menos ocho números distintos.
+If two digits are missing from the starting numbers of a sudoku, you can swap them in the solution and get another one. That is why at least eight different digits are needed.
+Después del final
+After the End
+Después del final: la atención que permanece
+After the End: the attention that remains
+la prueba de zanshin
+the zanshin test
+Un sudoku {0} y {1}
+One {0} puzzle and {1}
+Se abre al completar el sudoku {0}
+Opens when you complete the {0} puzzle
+Pon los últimos {0} números.
+Place the last {0} numbers.
+Se perderán los tableros que llevas superados.
+You will lose the boards you have already passed.
+Zanshin (残心) une «permanecer» y «corazón». Es la atención que sigue despierta cuando la acción ya ha terminado: el arquero mantiene la postura después de soltar la flecha. En el sudoku, es no bajar la guardia al poner el último número.
+Zanshin (残心) joins “to remain” and “heart”. It is the attention that stays awake once the action is over: the archer holds the stance after releasing the arrow. In sudoku, it means not lowering your guard when you place the last number.
+Pon los últimos {0} números de un sudoku {1}. Cuando el tablero esté completo, empieza un momento de calma de {2} segundos. En silencio pueden cambiar uno o dos números, de cualquier celda. O ninguno.
+Place the last {0} numbers of a sudoku ({1}). When the board is complete, a moment of calm begins, lasting {2} seconds. One or two numbers, in any cell, may silently change. Or none.
+Pon los últimos {0} números de un sudoku {1}. Cuando el tablero esté completo, empieza un momento de calma de {2} segundos. En silencio, uno o dos números de cualquier celda pueden cambiar durante {3} segundos y volver a ser los de antes. O ninguno.
+Place the last {0} numbers of a sudoku ({1}). When the board is complete, a moment of calm begins, lasting {2} seconds. One or two numbers, in any cell, may silently change for {3} seconds and then go back to what they were. Or none.
+Cómo se responde
+How to answer
+Al terminar la calma, toca las celdas donde has visto un cambio y pulsa «Comprobar», o responde «Todo sigue en calma». Para entonces no queda ningún rastro: solo lo sabe quien no ha dejado de mirar. Responde sin prisa.
+When the calm ends, tap the cells where you saw a change and press “Check”, or answer “All is still calm”. By then there is no trace left: only those who never stopped watching know. Take your time to answer.
+Al terminar la calma, toca los números que han cambiado y pulsa «Comprobar», o responde «Todo sigue en calma». No hace falta recordar el tablero: un número cambiado se repite en su fila, en su columna y en su bloque. Tómate el tiempo que necesites.
+When the calm ends, tap the numbers that have changed and press “Check”, or answer “All is still calm”. You do not need to remember the board: a changed number is repeated in its row, its column and its box. Take all the time you need.
+Acierta en {0} tableros. Puedes fallar una vez; al segundo fallo se empieza de nuevo.
+Get {0} boards right. You may miss once; at the second miss you start again.
+El sudoku está completo. Mantén la atención.
+The sudoku is complete. Keep your attention.
+¿Ha cambiado algo? Toca los números que ya no son los correctos.
+Has anything changed? Tap the numbers that are no longer correct.
+¿Ha cambiado algo? Toca las celdas donde has visto un cambio.
+Has anything changed? Tap the cells where you saw a change.
+Calma: {0} s
+Calm: {0} s
+Celdas tocadas: {0}
+Cells tapped: {0}
+En {0} había un {1} y ahora hay un {2}.
+In {0} there was a {1} and now there is a {2}.
+En {0}, el {1} ha sido un {2} por un momento.
+In {0}, the {1} was a {2} for a moment.
+No había cambiado ningún número.
+No number had changed.
+Tableros: {0} de {1}
+Boards: {0} of {1}
+Prueba superada: tu atención permanece
+Test passed: your attention remains
+Tu atención sigue ahí
+Your attention is still there
+La atención se ha ido un momento
+Your attention slipped for a moment
+Todo sigue en calma
+All is still calm

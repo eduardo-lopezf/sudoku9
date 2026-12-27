@@ -7,7 +7,7 @@ public final class Wall {
     /** El mismo nivel que los sudokus de la senda. */
     public static final int LEVEL = Grade.YONDAN;
     /** Muros seguidos que hay que superar y segundos de espera después de un fallo. */
-    public static final int GOAL = 5, BREATH = 30;
+    public static final int GOAL = 3, BREATH = 30;
     /** Dificultad de los pasos que hacen de un tablero un muro: técnicas de Maestro o de los niveles extremos. */
     static final int HARD = 4;
 
@@ -20,6 +20,15 @@ public final class Wall {
         this.val = val;
         this.cand = cand;
         this.key = key;
+    }
+
+    /** El paso de alguna técnica de las lecciones que justifica descartar ese candidato, o null. Adivinar un número no abre el muro. */
+    public Step discard(int cell, int d) {
+        for (int i = Teaching.FIRST; i < Lesson.ALL.length; i++) {
+            Step s = Logic.find(Lesson.ALL[i].name, val, cand, cell, d);
+            if (s != null) return s;
+        }
+        return null;
     }
 
     /** Primer muro de un sudoku, o null si no tiene ninguno que se pueda explicar sin suposiciones. */
